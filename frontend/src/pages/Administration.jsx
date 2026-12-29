@@ -10,6 +10,13 @@ export default function Administration(){
   if(code)return <Codes codes={[code]} close={()=>{set('');void update()}}/>
   return <>
     <h1>{t('Administration','प्रशासन')}</h1>
+    <details><summary>{t('Create community','समुदाय बनाउनुहोस्')}</summary>
+      <Action path="/admin/communities" label={t('Create community','समुदाय बनाउनुहोस्')} refresh>
+        <Field name="name_en" label={t('English name','अङ्ग्रेजी नाम')}/>
+        <Field name="name_ne" label={t('Nepali name','नेपाली नाम')}/>
+        <Field name="district" label={t('District','जिल्ला')}/>
+      </Action>
+    </details>
     <CommunityScope admin/>
     <h2>{t('Recovery requests','खाता फिर्ता अनुरोध')}</h2>
     <Status data={data}/>

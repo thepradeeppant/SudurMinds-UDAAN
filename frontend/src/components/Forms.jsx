@@ -76,6 +76,7 @@ export function Action({path,method='POST',label,children,values,done,confirm,re
     403:t('Check your permission or current password.','अनुमति वा हालको पासवर्ड जाँच्नुहोस्।'),
     404:t('Record unavailable.','विवरण उपलब्ध छैन।'),
     409:t('This record already exists or has changed.','यो विवरण पहिले नै छ वा बदलिएको छ।'),
+    413:t('Reduce the file size or row count.','फाइलको आकार वा पङ्क्ति घटाउनुहोस्।'),
     422:t('Choose a longer, less common password.','लामो र कम प्रयोग हुने पासवर्ड रोज्नुहोस्।'),
     429:t('Too many attempts. Wait ten minutes.','धेरै प्रयास भयो। दस मिनेट पर्खनुहोस्।'),
   }

@@ -14,7 +14,7 @@ def configure(app):
         settings.update(dotenv_values(BACKEND.parent / ".env"))
     settings.update(os.environ)
     mode = settings.get("APP_ENV", "development")
-    if mode not in {"development", "testing", "staging", "production"}:
+    if mode not in {"development", "testing", "staging", "production", "demo"}:
         raise ValueError("Unknown APP_ENV")
 
     key = settings.get("SECRET_KEY")
@@ -32,7 +32,7 @@ def configure(app):
                 raise ValueError("Require a secret, explicit database and debug off")
             if not Path(raw_path).is_absolute():
                 raise ValueError("Use an absolute database path")
-        path = (BACKEND / (raw_path or "instance/development.sqlite3")).resolve()
+        path = (BACKEND / (raw_path or f"instance/{mode}.sqlite3")).resolve()
         if path.name != f"{mode}.sqlite3" or (
             path.exists() and path.stat().st_nlink > 1
         ):

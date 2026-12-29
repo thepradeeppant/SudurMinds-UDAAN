@@ -18,6 +18,14 @@ import Provider from './pages/Provider'
 import Coordinator from './pages/Coordinator'
 import Administration from './pages/Administration'
 import Audit from './pages/Audit'
+import Explore from './pages/Explore'
+import Communities from './pages/Communities'
+import Community from './pages/Community'
+import Listing from './pages/Listing'
+import ManageCommunity from './pages/ManageCommunity'
+import ManageListings from './pages/ManageListings'
+import ReviewQueue from './pages/ReviewQueue'
+import ImportPreview from './pages/ImportPreview'
 
 export default function App() {
   const [language,setLanguage]=useState('en')
@@ -60,6 +68,10 @@ export default function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Home/>}/>
+        <Route path="/explore" element={<Explore/>}/>
+        <Route path="/communities" element={<Communities/>}/>
+        <Route path="/communities/:id" element={<Community/>}/>
+        <Route path="/listing/:id" element={<Listing/>}/>
         <Route element={<Entry/>}>
           <Route path="login" element={<Login/>}/>
           <Route path="register" element={<Register/>}/>
@@ -71,6 +83,10 @@ export default function App() {
             <Route path="security" element={<Security/>}/>
             <Route path="invitation" element={<Invitation/>}/>
             <Route path="memberships" element={<Memberships/>}/>
+            <Route path="manage/:id" element={<ManageListings/>}/>
+            <Route path="manage-community/:id" element={<ManageCommunity/>}/>
+            <Route path="reviews/:id" element={<ReviewQueue/>}/>
+            <Route path="import/:id" element={<ImportPreview/>}/>
             <Route path="audit" element={<Audit/>}/>
             <Route element={<ProtectedRoute role="provider"/>}><Route path="provider" element={<Provider/>}/></Route>
             <Route element={<ProtectedRoute role="coordinator"/>}><Route path="coordinator" element={<Coordinator/>}/></Route>

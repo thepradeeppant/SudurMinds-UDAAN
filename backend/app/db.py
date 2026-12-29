@@ -16,7 +16,7 @@ def get_db():
                 or (path.exists() and path.stat().st_nlink > 1)
             ):
                 raise ValueError("Database outside isolated test directory")
-        if current_app.config["APP_ENV"] == "development":
+        if current_app.config["APP_ENV"] in ("development", "demo"):
             path.parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(path, timeout=2)
         g.db.execute("PRAGMA foreign_keys = ON")

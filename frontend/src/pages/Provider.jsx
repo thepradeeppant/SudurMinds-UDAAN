@@ -1,10 +1,12 @@
 import { Action, Field, Password, Status } from '../components/Forms'
+import { Link } from 'react-router'
+import ProfileForm from '../components/ProfileForm'
 import { useAccount, useResource } from '../services/auth'
 
 export function Assistance({path,grant}){
   const data=useResource(path+'/delegations')
   const {t}=useAccount()
-  const labels={profile:t('Profile','प्रोफाइल'),household:t('Household','घरधुरी')}
+  const labels={profile:t('Profile','प्रोफाइल'),household:t('Household','घरधुरी'),listing:t('Listings','सूची'),inventory:t('Inventory and availability','मौज्दात र उपलब्धता')}
   return <section>
     <h2>{t('Delegated access','प्रत्यायोजित अधिकार')}</h2>
     <Status data={data}/>
@@ -43,6 +45,12 @@ export function ProviderRecord({item,own=false,admin=false}){
       <Field name="display_name" label={t('Provider name','प्रदायकको नाम')} defaultValue={item.display_name}/>
     </Action>}
     {(own||item.household_access)&&<Household path={path}/>}
+    {(own||item.editable)&&<details><summary>{t('Public profile','सार्वजनिक परिचय')}</summary>
+      <ProfileForm path={path+'/public-profile'}/></details>}
+    {(own||item.listing_access||item.inventory_access)&&<div className="flex flex-wrap gap-4">
+      <Link className="text-link" to={'/manage/'+item.public_id}>{t('Manage listings','सूची व्यवस्थापन')}</Link>
+      {item.import_access&&!admin&&<Link className="text-link" to={'/import/'+item.public_id}>{t('CSV preview','CSV पूर्वावलोकन')}</Link>}
+    </div>}
     <Assistance path={path} grant={own||(admin&&item.participation_mode==='assisted')}/>
   </>
 }

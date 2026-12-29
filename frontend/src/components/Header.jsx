@@ -33,6 +33,11 @@ export default function Header() {
               {user ? t('Account','खाता') : t('Sign in','लग इन')}
             </Link>
           </div>
+          <nav className="market-nav" aria-label={t('Discover','गन्तव्य')}>
+            <Link to="/">{t('Home','गृहपृष्ठ')}</Link>
+            <Link to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
+            <Link to="/communities">{t('Communities','समुदायहरू')}</Link>
+          </nav>
         </div>
       </header>)
 }

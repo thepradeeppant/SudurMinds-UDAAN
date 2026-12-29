@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Action, Codes, Field, Identifier, Password, Status } from '../components/Forms'
 import { useAccount, useResource } from '../services/auth'
 import { ProviderRecord } from './Provider'
@@ -26,6 +27,10 @@ function Manage({id,admin}){
   const labels={verified:t('Verified','प्रमाणित'),pending:t('Pending','विचाराधीन'),suspended:t('Suspended','निलम्बित')}
   return <>
     <Invite id={id} admin={admin}/>
+    <div className="flex gap-4 flex-wrap">
+      {!admin&&<Link className="text-link" to={'/manage-community/'+id}>{t('Community profile','समुदाय परिचय')}</Link>}
+      <Link className="text-link" to={'/reviews/'+id}>{t('Review queue','समीक्षा सूची')}</Link>
+    </div>
     {!admin&&<details><summary>{t('Add assisted provider','सहयोग लिने प्रदायक थप्नुहोस्')}</summary>
       <Action path="/providers" label={t('Create provider record','विवरण बनाउनुहोस्')} values={v=>({...v,community:id})} refresh>
         <Field name="display_name" label={t('Provider name','प्रदायकको नाम')}/>

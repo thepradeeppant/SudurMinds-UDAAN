@@ -28,7 +28,7 @@ export default function AccountLayout() {
   return <main className="workspace">
     <div className="frame grid gap-6 md:grid-cols-[14rem_1fr]">
       <nav aria-label={t('Account','खाता')}>
-        <Link to="/">← {t('Home','गृहपृष्ठ')}</Link>
+        <Link to="/explore">← {t('Browse offerings','सेवा हेर्नुहोस्')}</Link>
         {nav.map(([path,label])=><NavLink key={path} to={path}>{label}</NavLink>)}
         <button onClick={signOut}>{t('Sign out','लग आउट')}</button>
         {error && <p role="alert">{t('Could not sign out. Retry.','लग आउट भएन। फेरि प्रयास गर्नुहोस्।')}</p>}

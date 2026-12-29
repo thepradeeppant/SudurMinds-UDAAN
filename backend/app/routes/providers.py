@@ -1,4 +1,4 @@
-from flask import abort, g, request
+from flask import abort, current_app, g, request
 
 from ..audit import audit
 from ..db import execute, rows, uid
@@ -55,7 +55,7 @@ def assisted():
         text("display_name"),
         text("consent_reference"),
     )
-    audit("provider.assist", public, cid)
+    audit("provider.assist", public, cid,provider=lookup("providers",public)["id"],authority=coordinator(cid)["public_id"])
     return {"public_id": public}, 201
 
 
@@ -74,6 +74,9 @@ def list_providers():
     for p in data:
         provider = lookup("providers", p["public_id"])
         p["editable"] = can_manage(provider)
+        p["listing_access"] = can_manage(provider, "listing")
+        p["import_access"] = p["listing_access"] and current_app.config["APP_ENV"] in ("demo","testing")
+        p["inventory_access"] = can_manage(provider, "inventory")
         p["household_access"] = can_manage(provider, "household")
     return {"providers": data}
 

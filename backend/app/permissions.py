@@ -46,8 +46,13 @@ def owner(provider):
 
 def delegated(provider, permission):
     member = membership(provider["community_id"], "coordinator")
+    table = (
+        "marketplace_delegations"
+        if permission in ("listing", "inventory")
+        else "delegations"
+    )
     return member and one(
-        """SELECT id FROM delegations WHERE provider_id=? AND membership_id=?
+        f"""SELECT id,public_id FROM {table} WHERE provider_id=? AND membership_id=?
       AND permission=? AND revoked_at IS NULL AND expires_at>?""",
         provider["id"],
         member["id"],

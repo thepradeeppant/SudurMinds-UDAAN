@@ -187,6 +187,8 @@ def install_security(app):
         g.data = {}
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             verify_csrf()
+            if request.endpoint == "api.csv_import":
+                request.max_content_length = 160000
             if not request.is_json:
                 abort(415)
             g.data = request.get_json()

@@ -64,8 +64,8 @@ def register_commands(app):
 
     @app.cli.command("seed-demo")
     def seed():
-        if current_app.config["APP_ENV"] != "development":
-            raise click.ClickException("Development only")
+        if current_app.config["APP_ENV"] != "demo":
+            raise click.ClickException("Demo only")
         output = []
         with get_db():
             execute("BEGIN IMMEDIATE")
@@ -149,6 +149,11 @@ def register_commands(app):
             )
             execute(
                 "DELETE FROM delegations WHERE revoked_at<=? OR expires_at<=?",
+                now() - 180 * day,
+                now() - 180 * day,
+            )
+            execute(
+                "DELETE FROM marketplace_delegations WHERE revoked_at<=? OR expires_at<=?",
                 now() - 180 * day,
                 now() - 180 * day,
             )

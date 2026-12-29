@@ -1,7 +1,7 @@
 from flask import abort, g, request
 
 from ..audit import audit
-from ..db import execute, rows, uid
+from ..db import execute, one, rows, uid
 from ..permissions import coordinator, lookup, membership, owner
 from ..security import now, private
 from ..validation import choice, fields, text
@@ -24,7 +24,8 @@ def permissions(public):
         return {
             "delegations": rows(
                 """SELECT d.public_id,d.permission,d.expires_at,u.display_name
-            FROM delegations d JOIN memberships m ON m.id=d.membership_id JOIN users u ON u.id=m.user_id
+            FROM (SELECT * FROM delegations UNION ALL SELECT * FROM marketplace_delegations) d
+            JOIN memberships m ON m.id=d.membership_id JOIN users u ON u.id=m.user_id
             WHERE d.provider_id=? AND d.revoked_at IS NULL AND d.expires_at>? AND m.status='active'""",
                 p["id"],
                 now(),
@@ -54,10 +55,17 @@ def permissions(public):
     days = g.data.get("days", 90)
     if type(days) is not int or not 1 <= days <= 365:
         abort(400)
-    permission = choice("permission", ("profile", "household"))
+    permission = choice("permission", ("profile", "household", "listing", "inventory"))
+    if m["user_id"] == g.user["id"]:
+        abort(403)
+    table = (
+        "marketplace_delegations"
+        if permission in ("listing", "inventory")
+        else "delegations"
+    )
     public_id = uid()
     execute(
-        """UPDATE delegations SET revoked_at=? WHERE provider_id=? AND membership_id=? AND permission=? AND revoked_at IS NULL""",
+        f"""UPDATE {table} SET revoked_at=? WHERE provider_id=? AND membership_id=? AND permission=? AND revoked_at IS NULL""",
         now(),
         p["id"],
         m["id"],
@@ -65,7 +73,7 @@ def permissions(public):
     )
     start = now()
     execute(
-        """INSERT INTO delegations(public_id,community_id,provider_id,membership_id,permission,consent_reference,granted_at,expires_at,recorded_by)
+        f"""INSERT INTO {table}(public_id,community_id,provider_id,membership_id,permission,consent_reference,granted_at,expires_at,recorded_by)
         VALUES(?,?,?,?,?,?,?,?,?)""",
         public_id,
         cid,
@@ -77,7 +85,7 @@ def permissions(public):
         start + days * 86400,
         g.user["id"],
     )
-    audit("delegation.grant", public_id, cid)
+    audit("delegation.grant", public_id, cid,provider=p["id"],authority="owner" if owner(p) else "administrator")
     return {"public_id": public_id}, 201
 
 
@@ -85,16 +93,20 @@ def permissions(public):
 @private
 def withdraw(public):
     fields()
-    d = lookup("delegations", public)
+    table = (
+        "marketplace_delegations"
+        if one("SELECT id FROM marketplace_delegations WHERE public_id=?", public)
+        else "delegations"
+    )
+    d = lookup(table, public)
     p_id = d["provider_id"]
-    from ..db import one
 
     p = one("SELECT * FROM providers WHERE id=?", p_id)
     check_access(p)
     execute(
-        "UPDATE delegations SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
+        f"UPDATE {table} SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
         now(),
         d["id"],
     )
-    audit("delegation.revoke", public, d["community_id"])
+    audit("delegation.revoke", public, d["community_id"],provider=p["id"],authority="owner" if owner(p) else "administrator" if g.user["is_admin"] else "coordinator")
     return {"ok": True}
