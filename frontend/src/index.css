@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif;
+  color: #123e35;
+  background: #fcf9f0;
+}
+.frame { width: min(86%, 1500px); margin-inline: auto; }
+button { cursor: pointer; min-height: 44px; }
+:focus-visible { outline: 3px solid #a33d18; outline-offset: 3px; }
+header { background: #fffdf7; border-bottom: 1px solid #203d2b20; }
+.top { min-height: clamp(80px, 10vh, 104px); }
+.brand { font: bold clamp(24px, 2vw, 36px) Georgia, serif; letter-spacing: -.04em; }
+.controls { gap: clamp(20px, 3vw, 48px); }
+.badge { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
+.badge > span[aria-hidden] { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px #215d4214; }
+.online > span { color: #238154; }
+.offline { color: #9e3715; }
+.languages { border: 1px solid #194d392b; border-radius: 32px; padding: 2px; }
+.languages button { min-width: 46px; border-radius: 28px; padding: 0 14px; font-weight: 600; font-size: 14px; }
+.languages button[aria-pressed="true"] { color: white; background: #184c40; }
+.languages button[aria-pressed="false"]:hover { background: #e8eee6; }
+.error-bar { background: #ffead9; color: #7e2c15; font-weight: 500; }
+.error-bar button { text-decoration: underline; font-weight: 700; }
+.top:has(.error-bar) { flex-wrap: wrap; padding-top: 12px; }
+.top:has(.error-bar) .controls, .top:has(.error-bar) .connection { display: contents; }
+.top:has(.error-bar) .error-bar { order: 3; width: 100%; }
+.top:has(.error-bar) .frame { width: 94%; }
+.panorama {
+  position: absolute;
+  inset: 0;
+  background: url('/landscape.svg') right bottom / 100% 100% no-repeat;
+  z-index: -1;
+}
+@media (min-width: 701px) {
+  .panorama::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 43% at 9% 52%, #fcf9f0 50%, #fcf9f0e8 66%, transparent 100%);
+  }
+}
+.copy { padding-block: clamp(54px, 6vw, 118px) clamp(155px, 13vw, 265px); }
+.location {
+  color: #9e4521;
+  font-size: clamp(12px, .95vw, 16px);
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: .35em 0 .48em;
+  font: 500 clamp(48px, 6.25vw, 114px)/1.02 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em;
+  word-spacing: .035em;
+  color: #133e34;
+}
+em { color: #226754; }
+.stroke { width: 102%; position: absolute; top: 103%; left: 0; }
+.intro { max-width: 20em; color: #374f46; font-size: clamp(17px, 1.48vw, 27px); line-height: 1.55; }
+footer { background: #fffdf7; font-size: 14px; color: #40594e; font-weight: 500; }
+footer .frame { min-height: clamp(62px, 8vh, 92px); padding-block: 14px; }
+.event { font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+.event i { width: 5px; height: 5px; border-radius: 50%; background: #bd592c; }
+[lang="ne"] :is(h1, .brand, .location) { font-family: "Nirmala UI", sans-serif; letter-spacing: 0; line-height: 1.3; }
+[lang="ne"] h1 { font-size: clamp(42px, 5.6vw, 100px); }
+[lang="ne"] .location { font-size: 1rem; }
+[lang="ne"] em { font-style: normal; }
+@media (max-width: 900px) and (min-width: 701px) {
+  .panorama { background-size: 106% min(76vw, 100%); }
+  .panorama::after { background: radial-gradient(ellipse 58% 40% at 9% 44%, #fcf9f0 48%, transparent 96%); }
+  .copy { padding-bottom: 32vw; }
+}
+@media (max-width: 700px) {
+  .frame { width: 89%; }
+  .top { min-height: 74px; }
+  .brand { font-size: clamp(20px, 5vw, 26px); gap: 5px; }
+  .brand svg { width: 40px; }
+  .languages button { padding-inline: 10px; }
+  .badge { font-size: 12px; }
+  .controls { gap: 12px; }
+  .panorama { background-size: 151% 81vw; }
+  .copy { padding-block: 48px 84vw; }
+  h1 { font-size: clamp(39px, 11.3vw, 70px); }
+  [lang="ne"] h1 { font-size: 10vw; }
+  .intro { font-size: clamp(16px, 4.5vw, 20px); }
+  .location { font-size: 11px; }
+  footer { font-size: 12px; }
+  .event { font-size: 10px; gap: 6px; }
+}
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; padding-block: 12px 8px; }
+  .controls, .connection { display: contents; }
+  .badge { order: 2; width: 100%; padding-left: 5px; }
+  .error-bar { font-size: 14px; }
+  .copy { padding-top: 32px; }
+}

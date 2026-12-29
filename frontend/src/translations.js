@@ -1,0 +1,28 @@
+export const translations = {
+  en: {
+    name: 'Sajha Yatra',
+    place: 'Sudurpashchim, Nepal',
+    heading: ['Explore Nepal,', 'one community', 'at a time.'],
+    intro: 'Discover local experiences and the people behind them.',
+    language: 'Language',
+    checking: 'Connecting',
+    online: 'Connected',
+    offline: 'Disconnected',
+    error: 'We couldn’t reach the server. Please try again.',
+    retry: 'Try again',
+    pilot: 'Community tourism pilot',
+  },
+  ne: {
+    name: 'साझा यात्रा',
+    place: 'सुदूरपश्चिम, नेपाल',
+    heading: ['समुदायसँग', 'जोडिँदै नेपाल', 'घुमौँ।'],
+    intro: 'स्थानीय जीवनशैली अनुभव गरौँ र त्यहाँका मानिसहरूलाई चिनौँ।',
+    language: 'भाषा',
+    checking: 'जोडिँदै छ',
+    online: 'जडान भयो',
+    offline: 'जडान टुट्यो',
+    error: 'सर्भरसँग जडान हुन सकेन। फेरि प्रयास गर्नुहोस्।',
+    retry: 'फेरि प्रयास गर्नुहोस्',
+    pilot: 'सामुदायिक पर्यटनको नमुना परियोजना',
+  },
+}
