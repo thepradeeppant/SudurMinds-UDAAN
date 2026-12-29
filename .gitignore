@@ -99,7 +99,6 @@ $RECYCLE.BIN/
 
 # Local working notes and tests pending review
 /docs/
-/research/*.md
 /backend/tests/
 /frontend/tests/
 /frontend/playwright.config.*
