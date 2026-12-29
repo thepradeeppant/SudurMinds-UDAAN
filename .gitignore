@@ -24,6 +24,8 @@ node_modules/
 .yarn/install-state.gz
 .pnp.*
 .vite/
+playwright-report/
+test-results/
 .eslintcache
 *.tsbuildinfo
 
@@ -94,6 +96,20 @@ $RECYCLE.BIN/
 # Keep local datasets out of version control by default
 /data/*
 !/data/.gitkeep
+
+# Local working notes and tests pending review
+/docs/
+/research/*.md
+/backend/tests/
+/frontend/tests/
+/frontend/playwright.config.*
+__tests__/
+*.test.js
+*.test.jsx
+*.spec.js
+*.spec.jsx
+test_*.py
+*_test.py
 
 # Private research and sensitive files
 private/

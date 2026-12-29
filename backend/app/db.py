@@ -1,0 +1,32 @@
+import sqlite3
+from pathlib import Path
+
+from flask import current_app, g
+
+
+def get_db():
+    if "db" not in g:
+        path = current_app.config["DATABASE"]
+        if current_app.testing:
+            root = current_app.extensions["test_directory"].name
+            if (
+                path.resolve() != Path(root).resolve() / "testing.sqlite3"
+                or path.is_symlink()
+                or (path.exists() and path.stat().st_nlink > 1)
+            ):
+                raise ValueError("Database outside isolated test directory")
+        if current_app.config["APP_ENV"] == "development":
+            path.parent.mkdir(parents=True, exist_ok=True)
+        g.db = sqlite3.connect(path, timeout=2)
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+def close_db(_error=None):
+    db = g.pop("db", None)
+    if db is not None:
+        try:
+            if db.in_transaction:
+                db.rollback()
+        finally:
+            db.close()
