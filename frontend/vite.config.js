@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '127.0.0.1',
       strictPort: true,
-      proxy: { '/api': 'http://127.0.0.1:' + port },
+      // Preserve the browser host so Flask can check the request origin.
+      proxy: { '/api': { target: 'http://127.0.0.1:' + port, changeOrigin: false } },
     },
     test: { environment: 'jsdom', include: ['src/**/*.test.jsx'] },
   }

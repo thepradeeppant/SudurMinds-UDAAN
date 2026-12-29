@@ -1,0 +1,39 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { api, useAccount } from '../services/auth'
+
+export default function AccountLayout() {
+  const { user, t } = useAccount()
+  const {pathname}=useLocation()
+  const ref=useRef(null)
+  const [error,setError]=useState(false)
+  useEffect(()=>{ref.current?.focus()},[pathname])
+  const has = role => user?.memberships.some(m=>m.role===role && m.status==='active')
+  const nav=[
+    ['/account',t('Profile','प्रोफाइल')],
+    ['/security',t('Security','सुरक्षा')],
+    ['/memberships',t('Memberships','सदस्यता')],
+    ['/invitation',t('Accept invitation','निमन्त्रणा स्वीकार्नुहोस्')],
+    has('provider') && ['/provider',t('My services','मेरो सेवा')],
+    has('coordinator') && ['/coordinator',t('Coordination','समन्वय')],
+    !!user?.is_admin && ['/admin',t('Administration','प्रशासन')],
+    (user?.is_admin || has('coordinator')) && ['/audit',t('Activity log','गतिविधि विवरण')],
+  ].filter(Boolean)
+  async function signOut() {
+    try {
+      await api('/auth/logout','POST')
+      window.location.replace('/')
+    } catch {setError(true)}
+  }
+  return <main className="workspace">
+    <div className="frame grid gap-6 md:grid-cols-[14rem_1fr]">
+      <nav aria-label={t('Account','खाता')}>
+        <Link to="/">← {t('Home','गृहपृष्ठ')}</Link>
+        {nav.map(([path,label])=><NavLink key={path} to={path}>{label}</NavLink>)}
+        <button onClick={signOut}>{t('Sign out','लग आउट')}</button>
+        {error && <p role="alert">{t('Could not sign out. Retry.','लग आउट भएन। फेरि प्रयास गर्नुहोस्।')}</p>}
+      </nav>
+      <div className="panel min-w-0" ref={ref} tabIndex={-1}><Outlet /></div>
+    </div>
+  </main>
+}

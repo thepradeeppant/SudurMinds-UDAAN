@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from uuid import uuid4
 
 from flask import current_app, g
 
@@ -30,3 +31,22 @@ def close_db(_error=None):
                 db.rollback()
         finally:
             db.close()
+
+
+def uid():
+    return str(uuid4())
+
+
+def execute(sql, *args):
+    return get_db().execute(sql, args)
+
+
+def rows(sql, *args):
+    cursor = execute(sql, *args)
+    fields = [col[0] for col in cursor.description]
+    return [dict(zip(fields, row, strict=True)) for row in cursor]
+
+
+def one(sql, *args):
+    result = rows(sql, *args)
+    return result[0] if result else None
