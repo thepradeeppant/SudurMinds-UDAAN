@@ -55,7 +55,13 @@ def assisted():
         text("display_name"),
         text("consent_reference"),
     )
-    audit("provider.assist", public, cid,provider=lookup("providers",public)["id"],authority=coordinator(cid)["public_id"])
+    audit(
+        "provider.assist",
+        public,
+        cid,
+        provider=lookup("providers", public)["id"],
+        authority=coordinator(cid)["public_id"],
+    )
     return {"public_id": public}, 201
 
 
@@ -75,7 +81,10 @@ def list_providers():
         provider = lookup("providers", p["public_id"])
         p["editable"] = can_manage(provider)
         p["listing_access"] = can_manage(provider, "listing")
-        p["import_access"] = p["listing_access"] and current_app.config["APP_ENV"] in ("demo","testing")
+        p["import_access"] = p["listing_access"] and current_app.config["APP_ENV"] in (
+            "demo",
+            "testing",
+        )
         p["inventory_access"] = can_manage(provider, "inventory")
         p["household_access"] = can_manage(provider, "household")
     return {"providers": data}

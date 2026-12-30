@@ -30,6 +30,7 @@ function Manage({id,admin}){
     <div className="flex gap-4 flex-wrap">
       {!admin&&<Link className="text-link" to={'/manage-community/'+id}>{t('Community profile','समुदाय परिचय')}</Link>}
       <Link className="text-link" to={'/reviews/'+id}>{t('Review queue','समीक्षा सूची')}</Link>
+      <Link className="text-link" to={'/meeting-points/'+id}>{t('Meeting points','भेट्ने स्थानहरू')}</Link>
     </div>
     {!admin&&<details><summary>{t('Add assisted provider','सहयोग लिने प्रदायक थप्नुहोस्')}</summary>
       <Action path="/providers" label={t('Create provider record','विवरण बनाउनुहोस्')} values={v=>({...v,community:id})} refresh>

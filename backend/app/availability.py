@@ -64,14 +64,26 @@ def intervals(slot, blocked):
 
 def check_calendar(rec):
     """Recheck previously inactive schedules when they return for publication."""
-    for resource in rows("SELECT DISTINCT resource_id FROM availability_rules WHERE listing_id=?",rec["id"]):
-        timeline=[]
-        for rule in rows("""SELECT a.* FROM availability_rules a JOIN publication_permissions x ON x.id=a.listing_id
+    for resource in rows(
+        "SELECT DISTINCT resource_id FROM availability_rules WHERE listing_id=?",
+        rec["id"],
+    ):
+        timeline = []
+        for rule in rows(
+            """SELECT a.* FROM availability_rules a JOIN publication_permissions x ON x.id=a.listing_id
             WHERE resource_id=? AND (a.listing_id=? OR x.state NOT IN ('withdrawn','unpublished','suspended'))""",
-            resource["resource_id"],rec["id"]):
-            blocked={r["day"] for r in rows("SELECT day FROM availability_exceptions WHERE listing_id=?",rule["listing_id"])}
-            timeline.extend(intervals(rule,blocked))
-        if any(b[0]<a[1] for a,b in itertools.pairwise(sorted(timeline))):
+            resource["resource_id"],
+            rec["id"],
+        ):
+            blocked = {
+                r["day"]
+                for r in rows(
+                    "SELECT day FROM availability_exceptions WHERE listing_id=?",
+                    rule["listing_id"],
+                )
+            }
+            timeline.extend(intervals(rule, blocked))
+        if any(b[0] < a[1] for a, b in itertools.pairwise(sorted(timeline))):
             abort(409)
 
 
@@ -143,14 +155,14 @@ def calendar(rec, offer, slots, blackouts, actor):
     check_calendar(rec)
 
 
-def public_schedule(rec, offer, wanted=None, group=1):
+def public_schedule(rec, offer, wanted=None, group=1, after=None):
     plan = schedule(rec)
     future = local_now() + timedelta(
         hours=offer["notice"], minutes=offer["preparation"]
     )
     choices = []
     for slot in plan["slots"]:
-        if slot["capacity"] < group and offer["category"]!="product":
+        if slot["capacity"] < group and offer["category"] != "product":
             continue
         for d in occurrences(slot, set(plan["blackouts"])):
             if wanted and d != wanted:
@@ -159,7 +171,11 @@ def public_schedule(rec, offer, wanted=None, group=1):
                 minutes=slot["start_min"]
             )
             end = start + timedelta(minutes=slot["end_min"] - slot["start_min"])
-            if start >= future:
+            if start >= future and (
+                after is None
+                or start >= after
+                or (offer["category"] == "product" and end > after)
+            ):
                 choices.append(
                     {
                         "start": start.isoformat(),

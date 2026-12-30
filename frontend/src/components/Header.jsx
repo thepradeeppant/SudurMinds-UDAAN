@@ -35,6 +35,7 @@ export default function Header() {
           </div>
           <nav className="market-nav" aria-label={t('Discover','गन्तव्य')}>
             <Link to="/">{t('Home','गृहपृष्ठ')}</Link>
+            <Link to="/plan">{text.plan}</Link>
             <Link to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
             <Link to="/communities">{t('Communities','समुदायहरू')}</Link>
           </nav>

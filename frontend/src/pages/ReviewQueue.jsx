@@ -1,11 +1,13 @@
 import {useParams} from 'react-router'
 import {useAccount,useResource} from '../services/auth'
-import {categories,money,scopeLabels,states} from '../services/marketplace'
+import {categories,money,scopeLabels,states,clock,weekdays,local} from '../services/marketplace'
 import {Action,Field,Status} from '../components/Forms'
 import {Description} from '../components/ListingCard'
 
 function Review({item}){
-  const {t}=useAccount()
+  const {t,language}=useAccount()
+  const days=weekdays(language)
+  const other=local(item.content,language).lang===item.content.language?item.content.alt_description:item.content.description
   const version=item.version
   const path='/reviews/'+item.public_id+'/decision'
   const decisions={pending:['changes'],published:['changes','suspended','unpublished'],suspended:['draft']}
@@ -13,14 +15,14 @@ function Review({item}){
     <summary>{item.content.title} · {t(...states[item.state])}</summary>
     <p>{item.provider_name} · {item.kind==='community'?t('Community','समुदाय'):item.category?t(...categories[item.category]):t('Provider','प्रदायक')}</p>
     <Description item={item.content}/>
-    {item.content.alt_title&&<p>{item.content.alt_title} · {item.content.alt_description}</p>}
+    {item.content.alt_title&&<p>{item.content.alt_title} · {other}</p>}
     {item.content.image&&<p>{t('Image ID','तस्बिर सङ्केत')} · {item.content.image} · {item.content.image_alt}</p>}
     {item.category&&<>
       <strong>{money(item,t)}</strong>
       <p>{t('Duration (min), group size, notice (h), preparation (min)','अवधि, समूह, सूचना, तयारी')} · {item.duration} · {item.minimum}–{item.capacity} · {item.notice} · {item.preparation}</p>
       {item.content.rooms&&<p>{item.content.rooms} {t('rooms','कोठा')} · {item.content.beds} {t('beds','ओछ्यान')}</p>}
       {item.point&&<p>{item.point} · {item.instructions} · {item.quantity} {item.measure}</p>}
-      {item.slots.map((s,i)=><p key={i}>{s.first_day} – {s.last_day} · {s.weekday!==null&&['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][s.weekday]} {s.start_min}–{s.end_min} {t('minutes from midnight','मध्यरातबाट मिनेट')} · {s.capacity}</p>)}
+      {item.slots.map((s,i)=><p key={i}>{s.first_day} – {s.last_day} · {s.weekday!==null&&days[s.weekday]} {clock(s.start_min)}–{clock(s.end_min)} {s.end_min>=1440&&'(+1)'} · {s.capacity}</p>)}
       <p>{t('Closed','बन्द')} · {item.blackouts.join(', ')||'—'}</p>
     </>}
     <h2>{t('Authorization references','अनुमति सन्दर्भ')}</h2>

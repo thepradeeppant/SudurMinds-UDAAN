@@ -85,7 +85,13 @@ def permissions(public):
         start + days * 86400,
         g.user["id"],
     )
-    audit("delegation.grant", public_id, cid,provider=p["id"],authority="owner" if owner(p) else "administrator")
+    audit(
+        "delegation.grant",
+        public_id,
+        cid,
+        provider=p["id"],
+        authority="owner" if owner(p) else "administrator",
+    )
     return {"public_id": public_id}, 201
 
 
@@ -108,5 +114,15 @@ def withdraw(public):
         now(),
         d["id"],
     )
-    audit("delegation.revoke", public, d["community_id"],provider=p["id"],authority="owner" if owner(p) else "administrator" if g.user["is_admin"] else "coordinator")
+    audit(
+        "delegation.revoke",
+        public,
+        d["community_id"],
+        provider=p["id"],
+        authority="owner"
+        if owner(p)
+        else "administrator"
+        if g.user["is_admin"]
+        else "coordinator",
+    )
     return {"ok": True}

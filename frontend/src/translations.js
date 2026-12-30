@@ -1,6 +1,7 @@
 export const translations = {
   en: {
     name: 'Sajha Yatra',
+    plan: 'Plan a route',
     place: 'Sudurpashchim, Nepal',
     heading: ['Explore Nepal,', 'one community', 'at a time.'],
     intro: 'Discover local experiences and the people behind them.',
@@ -14,6 +15,7 @@ export const translations = {
   },
   ne: {
     name: 'साझा यात्रा',
+    plan: 'मार्ग योजना',
     place: 'सुदूरपश्चिम, नेपाल',
     heading: ['समुदायसँग', 'जोडिँदै नेपाल', 'घुमौँ।'],
     intro: 'स्थानीय जीवनशैली अनुभव गरौँ र त्यहाँका मानिसहरूलाई चिनौँ।',

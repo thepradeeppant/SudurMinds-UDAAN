@@ -185,6 +185,12 @@ def install_security(app):
         for key in ("new_cookie", "clear_cookie", "expired", "login", "user"):
             g.pop(key, None)
         g.data = {}
+        # Catalogue reads share a consistent snapshot and never renew a login.
+        if request.method in ("GET", "HEAD") and request.path.startswith(
+            "/api/public/"
+        ):
+            execute("BEGIN")
+            return
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             verify_csrf()
             if request.endpoint == "api.csv_import":
@@ -197,6 +203,9 @@ def install_security(app):
             rate_limit(
                 request.endpoint, str(g.data.get("identifier", "")).strip().casefold()
             )
+        if request.path.startswith("/api/discovery/"):
+            execute("BEGIN")
+            return
         execute("BEGIN IMMEDIATE")
         load_user()
 

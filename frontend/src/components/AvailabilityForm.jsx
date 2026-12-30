@@ -1,14 +1,14 @@
 import {useState} from 'react'
 import {useAccount} from '../services/auth'
 import {Action,Field} from './Forms'
-const clock=n=>[Math.floor(n/60)%24,n%60].map(x=>String(x).padStart(2,'0')).join(':')
+import {clock,weekdays} from '../services/marketplace'
 const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3))
 export default function AvailabilityForm({item}){
   const {t,language}=useAccount()
   const path='/listings/'+item.public_id
   const [weekly,setWeekly]=useState(false)
   const version=item.version
-  const days=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(language==='ne'?'ne-NP':'en',{weekday:'long',timeZone:'UTC'}).format(Date.UTC(2025,0,6+i)))
+  const days=weekdays(language)
   function add(v){
     const start=minutes(v.start),end=minutes(v.end)
     const slot={first_day:v.first,last_day:weekly?v.last:v.first,weekday:weekly?Number(v.weekday):null,

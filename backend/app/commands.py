@@ -1,4 +1,6 @@
+import json
 import secrets
+from datetime import timedelta
 
 import click
 from flask import current_app, g
@@ -10,6 +12,169 @@ from .migrations import backup, current_version, scripts, upgrade
 from .routes.auth import issue_codes
 from .security import now
 from .validation import contact, hash_password
+
+
+def demo_catalog(cid, letter):
+    """Fictional examples in the demo transaction only."""
+    from . import publication as pub
+    from .availability import calendar, local_now
+    from .marketplace import save, validate
+
+    if current_app.config["APP_ENV"] != "demo":
+        raise click.ClickException("Demo only")
+    coordinator = one(
+        "SELECT user_id id FROM memberships WHERE community_id=? AND role='coordinator'",
+        cid,
+    )
+    provider = one(
+        "SELECT * FROM providers WHERE community_id=? AND participation_mode='self'",
+        cid,
+    )
+    author = {"id": provider["owner_user_id"]}
+
+    def copy(title, ne, description, translation):
+        return {
+            "title": title,
+            "alt_title": ne,
+            "description": description,
+            "alt_description": translation,
+            "language": "en",
+            "languages": "English, नेपाली",
+        }
+
+    def example(rec):
+        proofs = {scope: "fictional demo" for scope in pub.scopes(rec)}
+        execute(
+            """UPDATE publication_permissions SET state='published',authority=?,verified_at=?,expires_at=?,
+            submitted_by=editor WHERE id=?""",
+            json.dumps(proofs),
+            now(),
+            now() + 90 * pub.DAY,
+            rec["id"],
+        )
+        pub.log(rec, "demo.example", "fictional")
+
+    g.user = coordinator
+    community = pub.create("community", cid)
+    valley = letter == "A"
+    name = ("Reed Valley", "नर्कट उपत्यका") if valley else ("Orchard Hill", "फलबारी डाँडा")
+    if letter == "C":
+        name = ("Clay Bend", "माटो गाउँ")
+    execute(
+        "INSERT INTO community_profiles VALUES(?,?,?)",
+        community["id"],
+        cid,
+        json.dumps(
+            copy(
+                *name,
+                "A fictional community for practice.",
+                "अभ्यासका लागि काल्पनिक समुदाय।",
+            )
+        ),
+    )
+    example(community)
+    g.user = author
+    maker = pub.create("provider", cid, provider["id"])
+    title = (
+        ("Valley weavers", "उपत्यकाका बुनकर")
+        if valley
+        else ("Hill growers", "डाँडाका किसान")
+    )
+    if letter == "C":
+        title = ("River potters", "नदी किनारका कुमाले")
+    execute(
+        "INSERT INTO provider_profiles VALUES(?,?,?)",
+        maker["id"],
+        provider["id"],
+        json.dumps(copy(*title, "A fictional local group.", "काल्पनिक स्थानीय समूह।")),
+    )
+    example(maker)
+    start = local_now().date() + timedelta(days=1)
+    for product in (False, True):
+        if valley:
+            details = (
+                copy(
+                    "Bamboo basket",
+                    "बाँसको टोकरी",
+                    "Collect a handwoven basket at the community desk.",
+                    "सामुदायिक केन्द्रमा हातले बुनेको टोकरी लिनुहोस्।",
+                )
+                if product
+                else copy(
+                    "Bamboo weaving",
+                    "बाँस बुन्ने कार्यशाला",
+                    "Learn to weave a small tray.",
+                    "सानो नाङ्लो बुन्न सिक्नुहोस्।",
+                )
+            )
+        else:
+            details = (
+                copy(
+                    "Seasonal fruit box",
+                    "मौसमी फलफूल",
+                    "A box of seasonal fruit.",
+                    "मौसमी फलफूलको बाकस।",
+                )
+                if product
+                else copy(
+                    "Orchard walk",
+                    "फलबारी भ्रमण",
+                    "Take a guided walk among fruit trees.",
+                    "सहयोगीसँग फलबारी घुम्नुहोस्।",
+                )
+            )
+        if letter == "C":
+            details = (
+                copy(
+                    "Clay cup",
+                    "माटोको कप",
+                    "Pick up a handmade cup.",
+                    "हातले बनाएको कप लिनुहोस्।",
+                )
+                if product
+                else copy(
+                    "Pottery class",
+                    "माटोको कला",
+                    "Shape a cup with a local potter.",
+                    "कुमालेसँग कप बनाउनुहोस्।",
+                )
+            )
+        data = {
+            "content": details,
+            "category": "product"
+            if product
+            else ("farm" if letter == "B" else "workshop"),
+            "price": 30000 if product else 45000,
+            "unit": "piece" if product else "person",
+            "free": False,
+            "duration": 0 if product else 60,
+            "capacity": 1 if product else 8,
+            "notice": 2,
+            "point": "Demo community desk",
+            "instructions": "Show up during the pickup window.",
+        }
+        rec = save(provider, validate(data), "demo")
+        if product:
+            execute("UPDATE inventory SET quantity=12 WHERE listing_id=?", rec["id"])
+        calendar(
+            rec,
+            data | {"minimum": 1},
+            [
+                {
+                    "resource": "desk" if product else "host",
+                    "first_day": start.isoformat(),
+                    "last_day": (start + timedelta(days=84)).isoformat(),
+                    "weekday": start.weekday(),
+                    "start_min": 600,
+                    "end_min": 720,
+                    "capacity": data["capacity"],
+                }
+            ],
+            [],
+            author["id"],
+        )
+        example(rec)
+    g.pop("user", None)
 
 
 def register_commands(app):
@@ -75,7 +240,9 @@ def register_commands(app):
                 raise click.ClickException(
                     "Requires an empty demo environment except for the administrator"
                 )
-            for letter in ("A", "B"):
+            from .demo_routes import seed_points
+
+            for letter in ("A", "B", "C"):
                 cid = execute(
                     "INSERT INTO communities(public_id,name_en,name_ne,district) VALUES(?,?,?,?)",
                     uid(),
@@ -121,6 +288,8 @@ def register_commands(app):
                     cid,
                     "Demo assisted " + letter,
                 )
+                demo_catalog(cid, letter)
+                seed_points(cid, letter)
             audit("demo.seed")
         click.echo("Fictional accounts. Store the following locally and privately.")
         for address, pwd in output:

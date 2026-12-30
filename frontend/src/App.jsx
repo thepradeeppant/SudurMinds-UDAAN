@@ -26,6 +26,8 @@ import ManageCommunity from './pages/ManageCommunity'
 import ManageListings from './pages/ManageListings'
 import ReviewQueue from './pages/ReviewQueue'
 import ImportPreview from './pages/ImportPreview'
+import PlanRoute from './pages/PlanRoute'
+import MeetingPoints from './pages/MeetingPoints'
 
 export default function App() {
   const [language,setLanguage]=useState('en')
@@ -68,6 +70,7 @@ export default function App() {
       <Header />
       <Routes>
         <Route path="/" element={<Home/>}/>
+        <Route path="/plan" element={<PlanRoute/>}/>
         <Route path="/explore" element={<Explore/>}/>
         <Route path="/communities" element={<Communities/>}/>
         <Route path="/communities/:id" element={<Community/>}/>
@@ -86,6 +89,7 @@ export default function App() {
             <Route path="manage/:id" element={<ManageListings/>}/>
             <Route path="manage-community/:id" element={<ManageCommunity/>}/>
             <Route path="reviews/:id" element={<ReviewQueue/>}/>
+            <Route path="meeting-points/:id" element={<MeetingPoints/>}/>
             <Route path="import/:id" element={<ImportPreview/>}/>
             <Route path="audit" element={<Audit/>}/>
             <Route element={<ProtectedRoute role="provider"/>}><Route path="provider" element={<Provider/>}/></Route>

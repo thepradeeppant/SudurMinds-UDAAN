@@ -23,5 +23,6 @@ export default function Community(){
     <h2>{t('Local offerings','स्थानीय सेवा')}</h2>
     <Results data={results}/>
     <Link className="text-link" to={'/explore?community='+id}>{t('Explore all','सबै हेर्नुहोस्')} →</Link>
+    <Link className="secondary ml-2" to="/plan">{t('Plan a route','मार्ग योजना')}</Link>
   </main>
 }

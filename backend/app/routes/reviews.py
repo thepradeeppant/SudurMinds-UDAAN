@@ -70,7 +70,18 @@ def independent(rec):
     actor = g.user["id"]
     return (
         actor not in (rec["editor"], rec["submitted_by"])
-        and not one("SELECT 1 FROM availability_rules WHERE listing_id=? AND editor=?",rec["id"],actor)
+        and not one(
+            """SELECT 1 FROM audit_events WHERE target=? AND actor_id=?
+               AND action IN ('inventory.update','availability.update','provider.draft','community.draft')
+               AND outcome='success'""",
+            rec["public_id"],
+            actor,
+        )
+        and not one(
+            "SELECT 1 FROM availability_rules WHERE listing_id=? AND editor=?",
+            rec["id"],
+            actor,
+        )
         and (not rec["provider_id"] or pub.provider(rec)["owner_user_id"] != actor)
         and not one(
             "SELECT 1 FROM listing_revisions WHERE listing_id=? AND editor=?",
@@ -98,7 +109,13 @@ def queue():
         )
         if rec["provider_id"]:
             item["provider_name"] = pub.provider(rec)["display_name"]
-        item["can_withdraw"]=bool(g.user["is_admin"] or not rec["provider_id"] or pub.can_manage(pub.provider(rec),"listing" if rec["kind"]=="listing" else "profile"))
+        item["can_withdraw"] = bool(
+            g.user["is_admin"]
+            or not rec["provider_id"]
+            or pub.can_manage(
+                pub.provider(rec), "listing" if rec["kind"] == "listing" else "profile"
+            )
+        )
         items.append(item)
     return {"records": items}
 

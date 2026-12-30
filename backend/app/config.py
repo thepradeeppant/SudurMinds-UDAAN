@@ -38,5 +38,20 @@ def configure(app):
         ):
             raise ValueError("Use a separate database named for this environment")
     app.config.update(
-        APP_ENV=mode, TESTING=mode == "testing", DATABASE=path, SECRET_KEY=key
+        ROUTING_MODE="demo"
+        if mode in ("demo", "testing")
+        else settings.get("ROUTING_MODE", "browse"),
+        ROUTING_PROVIDER=settings.get("ROUTING_PROVIDER", "none"),
+        ROUTING_API_KEY=settings.get("ROUTING_API_KEY", ""),
+        EXTERNAL_ROUTING_ENABLED=settings.get("EXTERNAL_ROUTING_ENABLED", "false")
+        == "true",
+        EXTERNAL_GEOCODING_ENABLED=False,
+        ROUTING_TIMEOUT_SECONDS=max(
+            1, min(int(settings.get("ROUTING_TIMEOUT_SECONDS", "8")), 15)
+        ),
+        ROUTING_MAX_STOPS=max(1, min(int(settings.get("ROUTING_MAX_STOPS", "3")), 3)),
+        APP_ENV=mode,
+        TESTING=mode == "testing",
+        DATABASE=path,
+        SECRET_KEY=key,
     )

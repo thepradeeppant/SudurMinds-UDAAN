@@ -20,6 +20,7 @@ export default function ManageListings(){
       <summary>{item.content.title} · {t(...states[item.state])}</summary>
       <p>{money(item,t)}</p>
       {data.rights.listing&&<Publication item={item}/>}
+      {!data.rights.inventory&&<p>{t('An inventory grant is required to manage stock and time slots.','मौज्दात र समय व्यवस्थापन गर्न छुट्टै अनुमति आवश्यक छ।')}</p>}
       {data.rights.inventory&&item.state!=='suspended'&&<AvailabilityForm item={item}/>}
       {data.rights.listing&&!['pending','suspended'].includes(item.state)&&<details>
         <summary>{t('Edit listing','सूची सम्पादन')}</summary>

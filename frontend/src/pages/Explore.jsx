@@ -23,7 +23,7 @@ export default function Explore(){
   return <main className="frame market">
     <p className="eyebrow">{t('Sudurpashchim','सुदूरपश्चिम')} {data?.demo&&t(' · Fictional demo',' · काल्पनिक नमुना')}</p>
     <h1>{t('Explore local offerings','स्थानीय सेवा र उत्पादन')}</h1>
-    <SearchFilters key={params.toString()} params={params} apply={set} communities={places?.communities||[]}/>
+    <SearchFilters key={params.toString()+Boolean(places?.communities)} params={params} apply={set} communities={places?.communities||[]}/>
     {places?.failed&&<Status data={places}/>}
     <div className="flex justify-between items-center">
       <strong aria-live="polite">{data?.total!=null&&t(data.total+' results',data.total+' नतिजा')}</strong>

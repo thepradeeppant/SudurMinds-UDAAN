@@ -98,7 +98,7 @@ $RECYCLE.BIN/
 !/data/.gitkeep
 
 # Local working notes and tests pending review
-/docs/
+/docs/  
 /backend/tests/
 /frontend/tests/
 /frontend/playwright.config.*

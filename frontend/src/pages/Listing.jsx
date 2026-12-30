@@ -22,7 +22,7 @@ export default function Listing(){
       </div>
       <aside className="panel">
         <Picture item={item}/>
-        <h2>{item.available?t('Available','उपलब्ध'):t('Unavailable','अनुपलब्ध')}</h2>
+        <h2>{item.available?t('Available','उपलब्ध'):item.quantity===0?t('Out of stock','मौज्दात छैन'):t('Unavailable','अनुपलब्ध')}</h2>
         {item.category==='product'?<>
           <p>{t('Stock','मौज्दात')} · {item.quantity} {item.measure==='g'?t('grams','ग्राम'):t('units','एकाइ')}</p>
           <p>{t('Community pickup','सामुदायिक सङ्कलन')} · {item.point} — {item.instructions}</p>
@@ -34,7 +34,7 @@ export default function Listing(){
         <p>{t('Advance notice (hours)','अग्रिम सूचना (घण्टा)')} · {item.notice}</p>
         <p>{t('Preparation (minutes)','तयारी (मिनेट)')} · {item.preparation}</p>
         <h2>{t('Upcoming times in Nepal','नेपालको समय')}</h2>
-        {item.times.map((s,i)=><p key={i}>{dateTime(s.start,language)} – {dateTime(s.end,language)} · {s.capacity} {t('places','स्थान')}</p>)}
+        {item.times.map((s,i)=><p key={i}>{dateTime(s.start,language)} – {dateTime(s.end,language)} {item.category!=='product'&&<>· {s.capacity} {t('places','स्थान')}</>}</p>)}
       </aside>
     </div>
   </main>

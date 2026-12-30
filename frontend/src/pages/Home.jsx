@@ -23,6 +23,7 @@ export default function Home() {
             </h1>
             <p className="intro">{text.intro}</p>
             <div className="hero-links flex items-center gap-6">
+              <Link className="primary" to="/plan">{t('Plan a route','मार्ग योजना')} →</Link>
               <Link className="secondary" to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
               <Link className="primary" to={user?'/account':'/register'}>
                 {user?t('My account','मेरो खाता'):t('Create account','खाता बनाउनुहोस्')} <span aria-hidden="true">→</span>

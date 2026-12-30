@@ -49,6 +49,11 @@ export function dateTime(time,language){
   return new Intl.DateTimeFormat(language==='ne'?'ne-NP':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kathmandu'}).format(new Date(time))
 }
 export const paisa=n=>Math.round(Number(n)*100)
+export const clock=n=>[Math.floor(n/60)%24,n%60].map(x=>String(x).padStart(2,'0')).join(':')
+export function weekdays(language){
+  const format=new Intl.DateTimeFormat(language==='ne'?'ne-NP':'en',{weekday:'long',timeZone:'UTC'})
+  return Array.from({length:7},(_,i)=>format.format(Date.UTC(2025,0,6+i)))
+}
 export function readContent(data){
   return Object.fromEntries(Object.entries(data).filter(([k,v])=>k.startsWith('c_')&&v.trim()).map(([k,v])=>[k.slice(2),v.trim()]))
 }

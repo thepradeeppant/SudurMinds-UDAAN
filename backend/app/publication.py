@@ -200,8 +200,11 @@ def scopes(rec):
     keys = ["community"] if rec["kind"] == "community" else ["provider"]
     if data.get("location"):
         keys.extend(["community", "provider"] if rec["provider_id"] else ["community"])
-    if data.get("story") or one(
-        "SELECT 1 FROM listings WHERE id=? AND category='culture'", rec["id"]
+    if (
+        data.get("story")
+        or data.get("etiquette")
+        or data.get("clothing")
+        or one("SELECT 1 FROM listings WHERE id=? AND category='culture'", rec["id"])
     ):
         keys.append("culture")
     if data.get("image"):
@@ -245,10 +248,11 @@ def visible(rec):
 
 def public_fields(rec):
     from .marketplace import INFO
-    allowed=BASE-{"image"}
-    if rec["kind"]=="listing":
-        allowed=allowed|INFO|{"rooms","beds"}
-    data = {key:value for key,value in data_for(rec).items() if key in allowed}
+
+    allowed = BASE - {"image"}
+    if rec["kind"] == "listing":
+        allowed = allowed | INFO | {"rooms", "beds"}
+    data = {key: value for key, value in data_for(rec).items() if key in allowed}
     if asset(rec):
         data["image"] = rec["public_id"]
     else:

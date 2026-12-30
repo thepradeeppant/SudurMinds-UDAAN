@@ -5,10 +5,10 @@ export const useAccount = () => useContext(AccountContext)
 
 const base = import.meta.env.VITE_API_BASE_URL || '/api'
 
-export async function api(path, method='GET', data, notify=true) {
-  const options = { method, cache: 'no-store', credentials: 'same-origin' }
+export async function api(path, method='GET', data, notify=true, signal) {
+  const options = { method, cache: 'no-store', credentials: 'same-origin',signal }
   if (method !== 'GET') {
-    const challenge = await api('/auth/csrf')
+    const challenge = await api('/auth/csrf','GET',undefined,false,signal)
     options.headers = { 'Content-Type': 'application/json', 'X-CSRF-Token': challenge.csrf }
     options.body = JSON.stringify(data ?? {})
   }
