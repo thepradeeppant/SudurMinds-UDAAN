@@ -84,6 +84,7 @@ def expire():
 
 def inbox():
     expire()
+    from .financial_history import notices as financial_notices
     from .notification_queue import inbox as workflow_inbox
 
     notices = rows(
@@ -99,7 +100,7 @@ def inbox():
         g.user["id"],
     )
     return sorted(
-        notices + workflow_inbox(), key=lambda n: n["created_at"], reverse=True
+        notices + workflow_inbox()+financial_notices(), key=lambda n: n["created_at"], reverse=True
     )
 
 
@@ -110,5 +111,6 @@ def mark(key=None):
     for n in notices:
         if not n["read_at"] and (not key or n["id"] == key):
             table = "workflow_notifications" if n.get("workflow") else "notifications"
+            if n["event"]=="finance": table="financial_events"
             execute(f"UPDATE {table} SET read_at=? WHERE id=?", now(), n["id"])
     return {"read": True}

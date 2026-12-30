@@ -22,6 +22,13 @@ def provider_household(public):
     return {"public_id": None}
 
 
+@api.post("/households/<key>/links")
+@private
+def link_household(key):
+    from ..household_links import link
+    return link(key)
+
+
 @api.post("/households")
 @private
 def create_household():

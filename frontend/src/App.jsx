@@ -49,6 +49,12 @@ import RotationSettings from './pages/RotationSettings'
 import OfferingSpecifications from './pages/OfferingSpecifications'
 import './allocation.css'
 const MyTrips=lazy(()=>import('./pages/MyTrips'))
+const EarningsDashboard=lazy(()=>import('./pages/EarningsDashboard'))
+const MyEarnings=lazy(()=>import('./pages/MyEarnings'))
+const TripPayments=lazy(()=>import('./pages/TripPayments'))
+const FinancialReview=lazy(()=>import('./pages/FinancialReview'))
+const PilotImports=lazy(()=>import('./pages/PilotImports'))
+const ImportApproval=lazy(()=>import('./pages/ImportApproval'))
 const MyWork=lazy(()=>import('./pages/MyWork'))
 const CommunityOperations=lazy(()=>import('./pages/CommunityOperations'))
 const TripDetails=lazy(()=>import('./pages/TripDetails'))
@@ -123,12 +129,17 @@ export default function App() {
             <Route path="notifications" element={<Notifications/>}/>
             <Route path="trips" element={<MyTrips/>}/>
             <Route path="trips/:id" element={<TripDetails/>}/>
+            <Route path="trips/:id/payments" element={<TripPayments/>}/>
+            <Route path="payments" element={<TripPayments/>}/>
             <Route path="disputes" element={<Disputes/>}/>
             <Route element={<ProtectedRoute role="admin"/>}>
               <Route path="moderation/feedback" element={<FeedbackModeration/>}/>
+              <Route path="administration/finance" element={<FinancialReview/>}/>
+              <Route path="administration/imports" element={<ImportApproval/>}/>
             </Route>
             <Route element={<ProtectedRoute role="provider"/>}>
               <Route path="provider/tasks" element={<MyWork/>}/>
+              <Route path="provider/earnings" element={<MyEarnings/>}/>
               <Route path="provider/tasks/:id" element={<AssignmentDetails/>}/>
             </Route>
             <Route path="coordinator/rotation/:id" element={<RotationSettings/>}/>
@@ -139,6 +150,8 @@ export default function App() {
               <Route path="coordinator/requests/:id/allocation/history" element={<AllocationHistory/>}/>
               <Route path="coordinator/requests" element={<CoordinatorInbox/>}/>
               <Route path="coordinator/operations" element={<CommunityOperations/>}/>
+              {['earnings','payments','settlements','impact','corrections'].map(k=><Route key={k} path={'coordinator/'+k} element={<EarningsDashboard/>}/>)}
+              <Route path="coordinator/imports" element={<PilotImports/>}/>
               <Route path="workflows/:id" element={<TripDetails local/>}/>
               <Route path="coordinator/requests/:id" element={<CoordinatorRequest/>}/>
               <Route path="coordinator/requests/:id/quote" element={<QuoteEditor/>}/>

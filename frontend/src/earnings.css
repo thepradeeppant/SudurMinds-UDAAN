@@ -1,0 +1,30 @@
+.fin {color:#183b34;min-width:0;overflow-wrap:anywhere}
+.fin h2 {margin-block:1.5rem .65rem;font-size:1.35rem}
+.fin h3 {font-weight:650}
+.fin-tabs {display:flex;gap:.35rem;flex-wrap:wrap;border-bottom:1px solid #cadbd1;margin-block:1rem}
+.fin-tabs a {padding:.65rem .8rem;border-bottom:3px solid transparent;font-weight:600}
+.fin-tabs [aria-current] {border-color:#b04e24;color:#843619}
+.fin-demo {padding:.65rem 1rem;border-left:4px solid #a45321;background:#fff0dc;color:#733313;margin:.75rem 0}
+.fin-grid,.fin-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.7rem;margin-block:1rem}
+.fin-grid>div {background:#edf4ea;border-radius:.8rem;padding:.9rem}
+.fin-grid dt {font-size:.88rem}
+.fin-grid dd {font-weight:700;font-size:clamp(1rem,2vw,1.28rem);margin:.2rem 0 0;font-variant-numeric:tabular-nums}
+.fin>.fin-grid:first-of-type>div {background:#124638;color:white;padding:1.4rem}
+.fin>.fin-grid:first-of-type dd {font-size:clamp(1.3rem,3vw,2rem)}
+.fin .fin-filters .row {grid-column:1/-1;justify-content:flex-start}
+.fin table {margin-block:1.5rem;width:100%;text-align:left;table-layout:fixed}
+.fin caption {text-align:left;font-weight:bold;font-size:1.2rem;margin-bottom:.6rem}
+.fin td,.fin th {border-bottom:1px solid #cadbd1;padding:.6rem .2rem;font-size:.92rem}
+.fin td:last-child {text-align:right}
+.fin-bar span {display:block;background:#28765b;height:.8rem;border-radius:.4rem}
+.fin-share,.fin-receipt {border-top:1px solid #ccded1;margin-top:.8rem;padding-top:.8rem}
+.fin input:not([type=checkbox]),.fin select,.fin textarea {padding:.6rem;display:block;width:100%;border-radius:.5rem;border:1px solid #658278;background:white}
+.fin label {display:block;margin-block:.6rem}
+.fin-print {display:none}
+@media print {
+ body:has(.fin-print) * {visibility:hidden}
+ .fin-print,.fin-print * {visibility:visible!important}
+ .fin-print {display:block;position:absolute;inset:0;background:white;padding:1rem}
+}
+.workspace .fin nav.fin-tabs {display:flex;flex-flow:row wrap;gap:.25rem;position:static;width:100%;align-items:center}
+.workspace .fin nav.fin-tabs a {width:auto;flex:0 1 auto;font-size:.9rem;padding:.6rem .7rem}

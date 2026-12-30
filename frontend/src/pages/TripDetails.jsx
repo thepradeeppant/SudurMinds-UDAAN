@@ -33,6 +33,7 @@ export default function TripDetails({local=false}){
       {local&&(waiting.includes(d.state)||d.state==='expired')&&<Link className="text-link" to={'/coordinator/requests/'+id+'/allocation'}>{t('Manage allocation','बाँडफाँट व्यवस्थापन')} →</Link>}
       {d.state==='revised'&&<Link className="text-link" to={local?'/coordinator/requests/'+id:'/requests'}>{t('Review request','अनुरोध जाँच्नुहोस्')}</Link>}
       <BookingConfirmation op={op} local={local}/>
+      {d.confirmed_at&&<Link className="text-link" to={local?'/coordinator/payments':'/trips/'+id+'/payments'}>{t('View payments','भुक्तानी हेर्नुहोस्')} →</Link>}
       {live&&<ProductPickup op={op} local={local}/>}
       <h2>{local?t('Assigned work','बाँडिएको काम'):t('Services and pickup','सेवा र सङ्कलन')}</h2>
       {d.items.filter(i=>local||!['declined','released','expired'].includes(i.state)).map(i=><ServiceCompletion key={i.id} item={i} op={op} role={local?'coordinator':'traveller'}/>)}

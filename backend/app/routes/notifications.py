@@ -13,7 +13,9 @@ def deliveries():
     admin()
     return {
         "items": rows(
-            "SELECT id,channel,state,attempts,due,sent FROM notification_deliveries ORDER BY rowid DESC LIMIT 500"
+            """SELECT id,channel,state,attempts,due,sent FROM notification_deliveries UNION ALL
+            SELECT id,audience,action,attempts,due,sent FROM financial_events
+            WHERE audience IN ('sms','email') ORDER BY due DESC LIMIT 500"""
         )
     }
 

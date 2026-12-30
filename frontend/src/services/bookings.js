@@ -8,6 +8,7 @@ export const states={
   awaiting_allocation:['Awaiting allocation','बाँडफाँट बाँकी'],declined:['Declined','अस्वीकृत'],cancelled:['Cancelled','रद्द भयो']
 }
 export const events={...states,comment:['Message','सन्देश'],accepted:['Quote accepted','प्रस्ताव स्वीकार भयो'],
+  finance:['Payment update','भुक्तानी अपडेट'],
   held:['Temporary hold placed','अस्थायी रोक्का'],partially_held:['Partial hold placed','आंशिक रोक्का'],
   amended:['Request amended','अनुरोध संशोधन भयो'],clarify:['Clarification needed','स्पष्टीकरण आवश्यक'],decline:states.declined,
   revised:['Quote revised','प्रस्ताव संशोधन भयो'],rejected:['Quote rejected','प्रस्ताव अस्वीकार भयो'],

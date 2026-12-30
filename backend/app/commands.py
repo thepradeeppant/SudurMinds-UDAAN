@@ -338,6 +338,12 @@ def register_commands(app):
         seed()
         click.echo("Fictional workflow examples enabled")
 
+    @app.cli.command("seed-earnings-demo")
+    def earning_demo():
+        from .demo_earnings import seed
+        seed()
+        click.echo("Fictional earnings rehearsal created")
+
     @app.cli.command("cleanup-expired")
     def cleanup():
         from .workflow_deadlines import process
@@ -345,6 +351,8 @@ def register_commands(app):
         with get_db():
             execute("BEGIN IMMEDIATE")
             process()
+            from .finance import cleanup_finance
+            cleanup_finance()
             execute("DELETE FROM allocation_delegations WHERE revoked_at<=? OR expires_at<=?",now()-180*day,now()-180*day)
             execute("""DELETE FROM booking_requests WHERE closed_at<=? AND NOT EXISTS(
               SELECT 1 FROM booking_disputes d JOIN workflow_items i ON i.id=d.item_id JOIN request_parts p ON p.id=i.part_id

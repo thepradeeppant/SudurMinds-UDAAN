@@ -42,7 +42,7 @@ export function useTasks(path){
       if(guard.current||document.hidden)return
       const v=++seq.current
       try{
-        const data=await api(path+'?poll=1')
+        const data=await api(path+(path.includes('?')?'&':'?')+'poll=1')
         if(live&&v===seq.current){set({key,data});disconnect(false)}
       }catch(e){
         if(live&&v===seq.current){

@@ -214,7 +214,7 @@ def install_security(app):
                 )
             ):
                 request.max_content_length = 65536
-            if request.endpoint == "api.csv_import":
+            if request.endpoint == "api.csv_import" or request.path.startswith("/api/pilot-imports"):
                 request.max_content_length = 160000
             if not request.is_json:
                 abort(415)

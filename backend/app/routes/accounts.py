@@ -35,6 +35,8 @@ def account():
         )
     }
     result["memberships"] = memberships()
+    from flask import current_app
+    result["rehearsal"]=current_app.config["APP_ENV"] in ("demo","testing")
     result["providers"] = rows(
         """SELECT p.public_id,p.display_name,p.verification_status,c.public_id community
         FROM providers p JOIN communities c ON c.id=p.community_id

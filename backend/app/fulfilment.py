@@ -52,6 +52,8 @@ def finish(i, amount, evidence=""):
         i["id"],
     )
     record(i, "received", amount, evidence)
+    from .earning_items import snapshot
+    snapshot(i,amount)
 
 
 def act(i, w, op, auth):

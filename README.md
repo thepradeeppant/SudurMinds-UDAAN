@@ -16,7 +16,9 @@ Choose up to three communities along a route and plan a trip of one to three day
 
 For a group, ask one community for a mix of services and products. You can check a quote, ask for changes or cancel from **My requests**. Once you agree, the coordinator can split work across willing providers and place temporary holds.
 
-Providers can accept or decline each assignment. A coordinator can record an authorized reply from someone who works offline. When everyone agrees, the traveller reviews the final price, times and community rules before confirming. The app tracks services, pickup and feedback. Payments and earnings reports are still ahead.
+Providers can accept or decline each assignment. A coordinator can record an authorized reply from someone who works offline. When everyone agrees, the traveller reviews the final price, times and community rules before confirming. The app tracks services, pickup and feedback.
+
+After delivery, the team can record a payment and check how much each provider received. Reports keep projected spending, verified payments and refunds separate. The demo uses fictional records. No money moves through the app.
 
 ## Stack
 
@@ -77,6 +79,7 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-booking-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-allocation-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-workflow-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-earnings-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
@@ -113,6 +116,14 @@ To try a shortage, open **Coordination**, pause Artisan C and recalculate. Five 
 Keep the page open when offline. Check the latest status before retrying an unanswered action. The app never confirms work offline.
 
 The Flask command `process-workflows` checks deadlines and reminders between visits. Run it periodically if nobody is using the app. For a local messaging rehearsal, set `$env:EXTERNAL_DELIVERY_MODE = "simulated"` in the demo terminal before starting Flask. Use `process-notifications` in a second terminal with the same demo settings. This only updates the local queue.
+
+### Check where the money went
+
+1. In the fresh demo, sign in as community A’s coordinator and open **Earnings & impact**. Look for `DEMO-20` in the individual records. Two cooks, three artisans and one guide share NPR 19,000. The dashboard also includes other examples.
+2. As provider A, open **My earnings** and record the NPR 400 workshop payment with a fictional reference. In another browser profile, sign in as traveller A and verify it under **Payments & contribution**. Refresh the coordinator report. Revenue should increase by NPR 400 once.
+3. Open **Impact** to see how two artisans from one household are counted. **Import review** shows a duplicate and the corrected fictional preview. Keep real names, contacts and payment details out of this demo.
+
+For the optional simulated payment method, set `$env:PAYMENT_SIMULATION_ENABLED = "true"` in the demo terminal before running Flask. Real imports and payment gateways are disabled. Public impact summaries are off by default.
 
 ### A road check in Sudurpashchim
 

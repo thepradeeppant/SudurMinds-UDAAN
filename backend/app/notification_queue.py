@@ -138,10 +138,23 @@ def process(fail=False):
             now() if state == "sent" else None,
             row["id"],
         )
-    return len(batch)
+    finance=rows("SELECT * FROM financial_events WHERE action='pending' AND due<=? LIMIT 500",now())
+    for n in finance:
+        tries=n["attempts"]+1
+        state="sent"
+        notice=one("""SELECT f.recipient,f.audience,i.organizer owner_id,i.community community_id FROM financial_events f
+          JOIN earning_items i ON i.part=f.part WHERE f.id=?""",n["subject"])
+        if not notice or not one("SELECT 1 FROM users WHERE id=? AND account_status='active'",n["recipient"]) or (notice["audience"]!="traveller" and not membership(notice["community_id"],notice["audience"],n["recipient"])):
+            state="suppressed"
+        elif fail:
+            state="pending" if tries<=current_app.config["NOTIFICATION_RETRY_LIMIT"] else "failed"
+        execute("UPDATE financial_events SET action=?,attempts=?,due=?,sent=? WHERE id=?",state,tries,now()+60*2**(tries-1),now() if state=="sent" else None,n["id"])
+    return len(batch)+len(finance)
 
 
 def retry(key):
+    if simulated() and execute("UPDATE financial_events SET action='pending',attempts=0,due=? WHERE id=? AND action='failed'",now(),key).rowcount:
+        return {"queued":True}
     if (
         not simulated()
         or not execute(
