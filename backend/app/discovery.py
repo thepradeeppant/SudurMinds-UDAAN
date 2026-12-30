@@ -87,7 +87,7 @@ def offerings(cid):
 def experiences(offers, arrival):
     result = []
     for rec in offers:
-        data = details(rec)
+        data = details(rec,available=True)
         times = public_schedule(rec, data, arrival.date(), after=arrival)
         content = pub.data_for(rec)
         result.append(

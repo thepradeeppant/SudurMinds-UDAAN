@@ -2,7 +2,7 @@ from flask import abort, current_app, g, request
 
 from ..audit import audit
 from ..db import execute, rows, uid
-from ..permissions import can_manage, community, coordinator, lookup
+from ..permissions import can_manage, community, coordinator, delegated, lookup
 from ..security import now, private
 from ..validation import fields, text
 from . import api
@@ -86,6 +86,7 @@ def list_providers():
             "testing",
         )
         p["inventory_access"] = can_manage(provider, "inventory")
+        p["allocation_access"] = bool(delegated(provider,"allocation"))
         p["household_access"] = can_manage(provider, "household")
     return {"providers": data}
 

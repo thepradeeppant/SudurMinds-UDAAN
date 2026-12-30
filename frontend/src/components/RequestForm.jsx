@@ -59,7 +59,8 @@ export default function RequestForm({initial,options,request,source}){
         {!request&&options.sample&&<button className="secondary" type="button" onClick={()=>replace(options.sample)}>{t('Use fictional group of 20','२० जनाको नमुना प्रयोग गर्नुहोस्')}</button>}
         <Group {...{data,set,options}} amend={!!request}/>
       </>}
-      {step===1&&<RequestItems items={data.items} change={items=>set({items})}/>}
+      {step===1&&<RequestItems items={data.items} change={items=>set({items,split_stay:!!data.split_stay&&items.some(x=>x.category==='stay')})}/>}
+      {step===2&&group&&data.items.some(x=>x.category==='stay')&&<label><input type="checkbox" checked={!!data.split_stay} onChange={e=>set({split_stay:e.target.checked})}/> {t('Allow stays across multiple hosts','धेरै घरमा बाँडिएर बस्न अनुमति')}</label>}
       {step===2&&(group?<>{needsPickup&&<PickupFields {...{points,data,set}}/>}<PickupPreferences data={data} set={set}/></>:<>
         <Link className="text-link" to={'/itineraries/'+initial.itinerary}>{t('Edit saved itinerary','योजना सच्याउनुहोस्')}</Link>
         {source.parts.map(p=>{

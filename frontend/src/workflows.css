@@ -1,0 +1,30 @@
+.wf {overflow-wrap:anywhere;line-height:1.6}
+.wf .row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem}
+.wf .row>* {min-width:0}
+.wf .row h1,.wf .row h3 {margin:0}
+.wf .row h1 {font-size:clamp(1.9rem,4vw,2.65rem)}
+.wf-card,.wf-rules {margin-block:1rem;border:1px solid #c5d7cd;background:#fffefa;border-radius:1rem;padding:clamp(.85rem,3vw,1.45rem);min-width:0}
+.wf-card.urgent {border-inline-start:5px solid #ba4f26}
+.wf-card h2 {margin:.45rem 0}
+.wf-card h2 a {font-size:1.25rem}
+.wf-card p,.wf-rules p {margin:.35rem 0}
+.wf-status {display:inline-block;border-radius:1.2rem;padding:.28rem .8rem;color:#124a3d;background:#dceee4;font-weight:650;font-size:.88rem}
+.wf-status:is(.shortage,.reallocate,.disputed,.offered,.verification,.consent,.suspended,.reconfirm) {background:#ffead6;color:#803815}
+.wf-status.ended {background:#e8e8e3;color:#414d49}
+.wf-total {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem;margin-block:1.25rem;padding:1.4rem;background:#133e34;border-radius:1rem;color:white}
+.wf-total strong {display:block;font-size:1.2rem}
+.wf .wf-total small {color:#d6ede4}
+.wf-line {padding:.65rem 0;border-bottom:1px solid #d1ded7}
+.wf progress {width:100%;accent-color:#16705d;height:.6rem}
+.wf-sync {display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.wf-sync:has([role=alert]) {position:sticky;top:1rem;z-index:3;background:#fff3df;color:#793718;padding:.8rem;border:1px solid #ba4f26;border-radius:.75rem}
+.wf form,.wf fieldset,.wf form label,.wf details {max-width:100%;min-width:0}
+.wf input[type=checkbox] {width:auto;vertical-align:middle;accent-color:#165747}
+.wf input,.wf button,.wf select {max-width:100%}
+.wf summary {cursor:pointer;padding:.75rem 0;font-weight:650}
+.wf-rules {background:#f1f6ee}
+.wf-rules div+div {margin-top:.75rem;border-top:1px solid #cfdbcd;padding-top:.75rem}
+.wf-code {font:700 1.45rem monospace;letter-spacing:.12em;display:block}
+.wf-history {padding-inline-start:1.4rem;border-inline-start:2px solid #c5d7cd}
+.wf-history li {list-style:disc;margin-block:.75rem}
+@media(max-width:460px){.wf-total{padding:1rem}.wf .row{gap:.5rem}.wf .primary,.wf .secondary{width:100%;white-space:normal}}

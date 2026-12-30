@@ -137,6 +137,20 @@ def view(p, full=True):
         p["revision"],
     )
     result["total"] = quote["total"] if quote else amount(items)
+    status=one("SELECT state,confirmed_at FROM booking_workflows WHERE part_id=?",p["id"])
+    if status and status["state"]!="revised":
+        result["workflow"]=status["state"]
+        result["confirmed_at"]=status["confirmed_at"]
+    if full and p["status"] == "awaiting_allocation":
+        summary = one(
+            """SELECT a.state, min(r.expires_at) until FROM allocations a
+               JOIN reservations r ON r.allocation_id=a.id
+               WHERE a.part_id=? AND r.state='held' AND r.expires_at>?
+               GROUP BY a.id""", p["id"], now()
+        )
+        if summary:
+            result["hold_until"] = summary["until"]
+            result["partial_hold"] = summary["state"] != "held"
     if full:
         result.update(
             terms=terms,
@@ -263,7 +277,11 @@ def submit(previous=None):
             value = parts[cid]
             if previous["budget"]==data["budget"] and current(p) == (value["terms"], value["items"]):
                 continue
+            from .workflow_validation import check_edit
+            check_edit(p["id"],"amend")
             invalidate(p, "superseded")
+            from .reservations import release_part
+            release_part(p["id"],"amended")
             p["revision"] += 1
             write_revision(p, value)
             execute(
@@ -329,7 +347,9 @@ def transition(p, status, event=None, note=""):
         p["id"],
     )
     active = one(
-        "SELECT 1 FROM request_parts WHERE request_id=? AND status NOT IN ('declined','cancelled')",
+        """SELECT 1 FROM request_parts p LEFT JOIN booking_workflows w ON w.part_id=p.id
+           WHERE p.request_id=? AND p.status NOT IN ('declined','cancelled')
+           AND coalesce(w.state,'') NOT IN ('completed','cancelled','no_show')""",
         p["request_id"],
     )
     execute(

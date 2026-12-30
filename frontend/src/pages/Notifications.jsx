@@ -3,6 +3,7 @@ import {useAccount,useResource} from '../services/auth'
 import {Status} from '../components/Forms'
 import {dateTime} from '../services/marketplace'
 import {events,useOperation} from '../services/bookings'
+import {label} from '../services/workflows'
 import {noticePath,readNotices} from '../services/notifications'
 
 export default function Notifications(){
@@ -18,7 +19,7 @@ export default function Notifications(){
     {data?.notifications?.length===0&&<p>{t('No updates yet.','अहिले कुनै सूचना छैन।')}</p>}
     {data?.notifications?.map(n=><article key={n.id} className="rq-line">
       <small>{dateTime(n.created_at*1000,language)} · {n.community}</small>
-      <div className="row"><Link className="text-link" to={noticePath(n)}>{n.reference} · {t(...events[n.event])}</Link>
+      <div className="row"><Link className="text-link" to={noticePath(n)}>{n.reference} · {n.workflow?label(t,n.event):t(...events[n.event])}</Link>
         {!n.read_at&&<button className="secondary" disabled={busy} onClick={()=>read(n.id)}>{t('Mark read','पढियो')}</button>}</div>
     </article>)}
   </div>

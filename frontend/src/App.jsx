@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AccountContext, api } from './services/auth'
 import { translations } from './translations'
@@ -42,6 +42,20 @@ import QuoteEditor from './pages/QuoteEditor'
 import Notifications from './pages/Notifications'
 import './itinerary.css'
 import './requests.css'
+import AllocationWorkspace from './pages/AllocationWorkspace'
+import AllocationHistory from './pages/AllocationHistory'
+import CollectiveParticipation from './pages/CollectiveParticipation'
+import RotationSettings from './pages/RotationSettings'
+import OfferingSpecifications from './pages/OfferingSpecifications'
+import './allocation.css'
+const MyTrips=lazy(()=>import('./pages/MyTrips'))
+const MyWork=lazy(()=>import('./pages/MyWork'))
+const CommunityOperations=lazy(()=>import('./pages/CommunityOperations'))
+const TripDetails=lazy(()=>import('./pages/TripDetails'))
+const AssignmentDetails=lazy(()=>import('./pages/AssignmentDetails'))
+const Disputes=lazy(()=>import('./pages/Disputes'))
+const FeedbackModeration=lazy(()=>import('./pages/FeedbackModeration'))
+import './workflows.css'
 
 export default function App() {
   const [language,setLanguage]=useState('en')
@@ -83,7 +97,7 @@ export default function App() {
   return <BrowserRouter><AccountContext.Provider value={{user,setUser,update,revision,text,t,language,setLanguage,draft,setDraft}}>
     <div className="shell flex min-h-svh flex-col" lang={language}>
       <Header />
-      <Routes>
+      <Suspense fallback={<p className="frame" role="status">{t('Loading…','लोड हुँदै छ…')}</p>}><Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/plan" element={<PlanRoute/>}/>
         <Route path="/itinerary" element={<ItineraryPreferences/>}/>
@@ -107,8 +121,25 @@ export default function App() {
             <Route path="requests/:id" element={<RequestDetails/>}/>
             <Route path="requests/:id/amend" element={<BookingReview amend/>}/>
             <Route path="notifications" element={<Notifications/>}/>
+            <Route path="trips" element={<MyTrips/>}/>
+            <Route path="trips/:id" element={<TripDetails/>}/>
+            <Route path="disputes" element={<Disputes/>}/>
+            <Route element={<ProtectedRoute role="admin"/>}>
+              <Route path="moderation/feedback" element={<FeedbackModeration/>}/>
+            </Route>
+            <Route element={<ProtectedRoute role="provider"/>}>
+              <Route path="provider/tasks" element={<MyWork/>}/>
+              <Route path="provider/tasks/:id" element={<AssignmentDetails/>}/>
+            </Route>
+            <Route path="coordinator/rotation/:id" element={<RotationSettings/>}/>
+            <Route path="coordinator/specifications/:id" element={<OfferingSpecifications/>}/>
+            <Route element={<ProtectedRoute role="provider"/>}><Route path="provider/participation" element={<CollectiveParticipation/>}/></Route>
             <Route element={<ProtectedRoute role="coordinator"/>}>
+              <Route path="coordinator/requests/:id/allocation" element={<AllocationWorkspace/>}/>
+              <Route path="coordinator/requests/:id/allocation/history" element={<AllocationHistory/>}/>
               <Route path="coordinator/requests" element={<CoordinatorInbox/>}/>
+              <Route path="coordinator/operations" element={<CommunityOperations/>}/>
+              <Route path="workflows/:id" element={<TripDetails local/>}/>
               <Route path="coordinator/requests/:id" element={<CoordinatorRequest/>}/>
               <Route path="coordinator/requests/:id/quote" element={<QuoteEditor/>}/>
             </Route>
@@ -129,7 +160,7 @@ export default function App() {
           </Route>
         </Route>
         <Route path="*" element={<Navigate replace to="/"/>}/>
-      </Routes>
+      </Routes></Suspense>
       <footer>
         <div className="frame flex items-center">{text.pilot}</div>
       </footer>

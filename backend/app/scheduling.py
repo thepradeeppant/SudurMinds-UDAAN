@@ -77,7 +77,7 @@ def catalogue(p, stops, departure):
         for rec in offerings(stop["cid"]):
             if not pub.visible(rec):
                 continue
-            detail = details(rec)
+            detail = details(rec,available=True)
             content = pub.data_for(rec)
             flags = []
             guests = p["travellers"]
@@ -115,7 +115,8 @@ def catalogue(p, stops, departure):
                         date, datetime.min.time(), KTM
                     ) + timedelta(minutes=start)
                     reason = None
-                    if not product and slot["capacity"] < guests:
+                    from .availability import remaining
+                    if not product and remaining(rec,detail,slot,date) < guests:
                         reason = "capacity"
                     if open_at < ready:
                         reason = "notice"

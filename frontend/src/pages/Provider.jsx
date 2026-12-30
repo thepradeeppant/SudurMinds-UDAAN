@@ -1,12 +1,13 @@
 import { Action, Field, Password, Status } from '../components/Forms'
 import { Link } from 'react-router'
 import ProfileForm from '../components/ProfileForm'
+import ParticipationForm from '../components/ParticipationForm'
 import { useAccount, useResource } from '../services/auth'
 
 export function Assistance({path,grant}){
   const data=useResource(path+'/delegations')
   const {t}=useAccount()
-  const labels={profile:t('Profile','प्रोफाइल'),household:t('Household','घरधुरी'),listing:t('Listings','सूची'),inventory:t('Inventory and availability','मौज्दात र उपलब्धता')}
+  const labels={profile:t('Profile','प्रोफाइल'),household:t('Household','घरधुरी'),listing:t('Listings','सूची'),inventory:t('Inventory and availability','मौज्दात र उपलब्धता'),allocation:t('Collective participation','सामूहिक सहभागिता')}
   return <section>
     <h2>{t('Delegated access','प्रत्यायोजित अधिकार')}</h2>
     <Status data={data}/>
@@ -45,6 +46,7 @@ export function ProviderRecord({item,own=false,admin=false}){
       <Field name="display_name" label={t('Provider name','प्रदायकको नाम')} defaultValue={item.display_name}/>
     </Action>}
     {(own||item.household_access)&&<Household path={path}/>}
+    {!own&&item.allocation_access&&<ParticipationForm id={item.public_id}/>}
     {(own||item.editable)&&<details><summary>{t('Public profile','सार्वजनिक परिचय')}</summary>
       <ProfileForm path={path+'/public-profile'}/></details>}
     {(own||item.listing_access||item.inventory_access)&&<div className="flex flex-wrap gap-4">
@@ -59,6 +61,8 @@ export default function Provider(){
   const {user,t}=useAccount()
   return <>
     <h1>{t('Provider profile','प्रदायक प्रोफाइल')}</h1>
+    <Link className="text-link" to="/provider/tasks">{t('Review assigned work','तोकिएको काम जाँच्नुहोस्')} →</Link>
+    <Link className="text-link" to="/provider/participation">{t('My participation','मेरो सहभागिता')}</Link>
     {user.providers.filter(p=>p.verification_status==='verified').map(item=>
       <section key={item.public_id}><h2>{item.display_name}</h2><ProviderRecord item={item} own/></section>)}
   </>

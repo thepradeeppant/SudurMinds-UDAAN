@@ -30,6 +30,8 @@ function Manage({id,admin}){
     <div className="flex gap-4 flex-wrap">
       {!admin&&<Link className="text-link" to={'/manage-community/'+id}>{t('Community profile','समुदाय परिचय')}</Link>}
       <Link className="text-link" to={'/reviews/'+id}>{t('Review queue','समीक्षा सूची')}</Link>
+      <Link className="text-link" to={'/coordinator/rotation/'+id}>{t('Rotation and holds','पालो र रोक्का')}</Link>
+      <Link className="text-link" to={'/coordinator/specifications/'+id}>{t('Offering specifications','सेवा मापदण्ड')}</Link>
       <Link className="text-link" to={'/meeting-points/'+id}>{t('Meeting points','भेट्ने स्थानहरू')}</Link>
     </div>
     {!admin&&<details><summary>{t('Add assisted provider','सहयोग लिने प्रदायक थप्नुहोस्')}</summary>
@@ -79,5 +81,5 @@ export function CommunityScope({admin=false}){
 
 export default function Coordinator(){
   const {t}=useAccount()
-  return <><h1>{t('Coordination','समन्वय')}</h1><Link className="text-link" to="/coordinator/requests">{t('Review requests','अनुरोध जाँच्नुहोस्')} →</Link><CommunityScope/></>
+  return <><h1>{t('Coordination','समन्वय')}</h1><Link className="text-link" to="/coordinator/requests">{t('Review requests','अनुरोध जाँच्नुहोस्')} →</Link><Link className="text-link" to="/coordinator/operations">{t('Manage upcoming visits','आगामी भ्रमण व्यवस्थापन')} →</Link><CommunityScope/></>
 }

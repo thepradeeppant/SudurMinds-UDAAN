@@ -155,6 +155,14 @@ def calendar(rec, offer, slots, blackouts, actor):
     check_calendar(rec)
 
 
+def remaining(rec,offer,slot,date):
+    from .reservations import load
+    resource=one("SELECT id FROM service_resources WHERE name=? AND provider_id=?",slot["resource"],rec["provider_id"])
+    start=int(datetime.combine(date,datetime.min.time(),KTM).timestamp())
+    used=load(resource["id"],start+60*slot["start_min"],start+60*slot["end_min"])
+    return max(0,slot["capacity"]-used)
+
+
 def public_schedule(rec, offer, wanted=None, group=1, after=None):
     plan = schedule(rec)
     future = local_now() + timedelta(
@@ -166,6 +174,9 @@ def public_schedule(rec, offer, wanted=None, group=1, after=None):
             continue
         for d in occurrences(slot, set(plan["blackouts"])):
             if wanted and d != wanted:
+                continue
+            capacity=slot["capacity"] if offer["category"]=="product" else remaining(rec,offer,slot,d)
+            if offer["category"]!="product" and capacity<max(group,offer["minimum"]):
                 continue
             start = datetime.combine(d, datetime.min.time(), KTM) + timedelta(
                 minutes=slot["start_min"]
@@ -180,7 +191,7 @@ def public_schedule(rec, offer, wanted=None, group=1, after=None):
                     {
                         "start": start.isoformat(),
                         "end": end.isoformat(),
-                        "capacity": slot["capacity"],
+                        "capacity": capacity,
                     }
                 )
     choices.sort(key=lambda x: x["start"])

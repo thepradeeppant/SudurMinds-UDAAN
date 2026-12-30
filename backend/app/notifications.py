@@ -1,6 +1,6 @@
 """Local activity only. A past notification never grants access to a part."""
 
-from flask import abort, g
+from flask import abort, g, has_request_context, request
 
 from .audit import audit
 from .db import execute, rows, uid
@@ -35,6 +35,12 @@ def record(part, event, role, note=""):
     ).lastrowid
     if role == "coordinator":
         audit("request." + event, part["id"], part["community_id"])
+    # Keep both histories, but notify through the more specific workflow once.
+    if has_request_context() and request.environ.pop("sajha.workflow_notice", None) == (
+        part["id"],
+        event,
+    ):
+        return
     targets = [(part["owner_id"], "traveller")]
     targets.extend(
         (user, "coordinator")
@@ -78,7 +84,9 @@ def expire():
 
 def inbox():
     expire()
-    return rows(
+    from .notification_queue import inbox as workflow_inbox
+
+    notices = rows(
         """SELECT n.id,n.read_at,n.audience,e.event,e.created_at,r.reference,p.community,
           CASE n.audience WHEN 'traveller' THEN r.id ELSE p.id END target
           FROM notifications n JOIN request_events e ON e.id=n.event_id
@@ -90,6 +98,9 @@ def inbox():
           ORDER BY e.id DESC""",
         g.user["id"],
     )
+    return sorted(
+        notices + workflow_inbox(), key=lambda n: n["created_at"], reverse=True
+    )
 
 
 def mark(key=None):
@@ -98,5 +109,6 @@ def mark(key=None):
         abort(404)
     for n in notices:
         if not n["read_at"] and (not key or n["id"] == key):
-            execute("UPDATE notifications SET read_at=? WHERE id=?", now(), n["id"])
+            table = "workflow_notifications" if n.get("workflow") else "notifications"
+            execute(f"UPDATE {table} SET read_at=? WHERE id=?", now(), n["id"])
     return {"read": True}

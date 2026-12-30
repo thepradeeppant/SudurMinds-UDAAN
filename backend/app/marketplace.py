@@ -174,7 +174,7 @@ def save(p, offer, auth, rec=None, version=None):
     return rec
 
 
-def details(rec):
+def details(rec,available=False):
     if rec["kind"] != "listing":
         abort(404)
     data = one("SELECT " + ",".join(COLUMNS) + " FROM listings WHERE id=?", rec["id"])
@@ -201,4 +201,7 @@ def details(rec):
         one("SELECT quantity,measure FROM inventory WHERE listing_id=?", rec["id"])
         or {}
     )
+    if available and "quantity" in data:
+        from .reservations import stock
+        data["quantity"]=max(0,data["quantity"]-stock(rec["id"]))
     return data

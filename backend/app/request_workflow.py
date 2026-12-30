@@ -10,9 +10,13 @@ from .validation import fields
 
 
 def cancel(p):
+    from .workflow_validation import check_edit
+    check_edit(p["id"],"cancel")
     if p["status"] in b.CLOSED:
         abort(409)
     b.invalidate(p, "cancelled")
+    from .reservations import release_part
+    release_part(p["id"],"cancelled")
     return b.transition(p, "cancelled")
 
 

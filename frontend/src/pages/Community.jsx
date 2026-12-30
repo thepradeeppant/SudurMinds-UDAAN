@@ -1,4 +1,5 @@
 import {Link,useParams} from 'react-router'
+import VerifiedReviews from '../components/VerifiedReviews'
 import {useAccount,useResource} from '../services/auth'
 import {local} from '../services/marketplace'
 import {Description,Picture} from '../components/ListingCard'
@@ -23,6 +24,7 @@ export default function Community(){
     {item.providers.map(p=><details key={p.public_id}><summary>{local(p,language).title} ＋</summary><Description item={p}/></details>)}
     <h2>{t('Local offerings','स्थानीय सेवा')}</h2>
     <Results data={results}/>
+    <VerifiedReviews id={id}/>
     <Link className="text-link" to={'/explore?community='+id}>{t('Explore all','सबै हेर्नुहोस्')} →</Link>
     <Link className="secondary ml-2" to="/plan">{t('Plan a route','मार्ग योजना')}</Link>
   </main>

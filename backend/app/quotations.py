@@ -7,9 +7,9 @@ from flask import abort, g
 from . import bookings as b
 from . import request_validation as v
 from .db import execute, one, uid
+from .notifications import record
 from .pricing import cost
 from .publication import clean, number
-from .notifications import record
 from .request_workflow import check_budget
 from .security import now
 from .validation import fields
@@ -140,6 +140,7 @@ def issue(p, previous=None):
     )["n"]
     b.invalidate(p, "superseded")
     key = uid()
+    created=now()
     execute(
         """INSERT INTO request_quotes VALUES(?,?,?,?,?,?,?,?,?,'open',NULL)""",
         key,
@@ -149,8 +150,8 @@ def issue(p, previous=None):
         g.user["id"],
         json.dumps(proposed),
         total,
-        now(),
-        min(now() + 86400, cutoff),
+        created,
+        min(created + 86400, cutoff),
     )
     for i, line in enumerate(lines):
         execute(

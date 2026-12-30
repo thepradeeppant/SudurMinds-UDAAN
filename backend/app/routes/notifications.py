@@ -4,6 +4,34 @@ from ..validation import fields
 from . import api
 
 
+@api.get("/notifications/deliveries")
+@private
+def deliveries():
+    from ..db import rows
+    from ..security import admin
+
+    admin()
+    return {
+        "items": rows(
+            "SELECT id,channel,state,attempts,due,sent FROM notification_deliveries ORDER BY rowid DESC LIMIT 500"
+        )
+    }
+
+
+@api.post("/notifications/deliveries/<key>/retry")
+@private
+def retry_notice(key):
+    from ..audit import audit
+    from ..notification_queue import retry
+    from ..security import admin
+    from ..validation import fields
+
+    admin()
+    fields()
+    audit("delivery.retry", key)
+    return retry(key)
+
+
 @api.get("/notifications")
 @private
 def notifications():

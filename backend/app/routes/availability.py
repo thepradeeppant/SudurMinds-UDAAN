@@ -22,6 +22,12 @@ def manage_availability(public):
         return private_item(rec)
     auth = pub.manager(p, "inventory")
     pub.check_version(rec, g.data.get("version"))
+    from ..reservations import active, stock
+    if request.path.endswith("/inventory"):
+        if pub.number(g.data.get("quantity"))<stock(rec["id"]):
+            abort(409)
+    elif active(listing=rec["id"]):
+        abort(409)
     if rec["state"] == "suspended":
         abort(409)
     if request.path.endswith("/inventory"):

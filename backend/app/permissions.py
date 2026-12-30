@@ -47,6 +47,7 @@ def owner(provider):
 def delegated(provider, permission):
     member = membership(provider["community_id"], "coordinator")
     table = (
+        "allocation_delegations" if permission=="allocation" else
         "marketplace_delegations"
         if permission in ("listing", "inventory")
         else "delegations"

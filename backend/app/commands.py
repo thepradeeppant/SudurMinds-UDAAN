@@ -309,11 +309,49 @@ def register_commands(app):
         seed()
         click.echo("Fictional group request available for review.")
 
+    @app.cli.command("seed-allocation-demo")
+    def seed_allocations():
+        from .demo_allocations import seed
+        seed()
+        click.echo("Fictional allocation examples added.")
+
+    @app.cli.command("process-workflows")
+    def workflows():
+        from .workflow_deadlines import process
+        with get_db():
+            execute("BEGIN IMMEDIATE")
+            process()
+        click.echo("Workflow deadlines processed")
+
+    @app.cli.command("process-notifications")
+    @click.option("--simulate-failure",is_flag=True)
+    def deliveries(simulate_failure):
+        from .notification_queue import process
+        with get_db():
+            execute("BEGIN IMMEDIATE")
+            count=process(simulate_failure)
+        click.echo(f"Simulated deliveries processed: {count}")
+
+    @app.cli.command("seed-workflow-demo")
+    def workflow_demo():
+        from .demo_workflows import seed
+        seed()
+        click.echo("Fictional workflow examples enabled")
+
     @app.cli.command("cleanup-expired")
     def cleanup():
+        from .workflow_deadlines import process
         day = 86400
         with get_db():
-            execute("DELETE FROM booking_requests WHERE closed_at<=?", now() - 180 * day)
+            execute("BEGIN IMMEDIATE")
+            process()
+            execute("DELETE FROM allocation_delegations WHERE revoked_at<=? OR expires_at<=?",now()-180*day,now()-180*day)
+            execute("""DELETE FROM booking_requests WHERE closed_at<=? AND NOT EXISTS(
+              SELECT 1 FROM booking_disputes d JOIN workflow_items i ON i.id=d.item_id JOIN request_parts p ON p.id=i.part_id
+              WHERE p.request_id=booking_requests.id AND d.resolved IS NULL) AND NOT EXISTS(
+              SELECT 1 FROM workflow_events e JOIN request_parts p ON p.id=e.part_id
+              WHERE p.request_id=booking_requests.id AND e.event='turn_requested' AND NOT EXISTS(
+                SELECT 1 FROM workflow_events x WHERE x.item_id=e.item_id AND x.event IN ('turn_corrected','turn_rejected')))""", now() - 180 * day)
             execute("DELETE FROM itineraries WHERE expires_at<=?", now())
             execute(
                 "DELETE FROM sessions WHERE expires_at<=? OR revoked_at<=? OR last_seen<=?",

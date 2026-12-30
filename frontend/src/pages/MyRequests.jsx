@@ -23,6 +23,7 @@ export default function MyRequests(){
       <small>{r.kind==='group'?t('Group','समूह'):t('Itinerary','यात्रा योजना')} · {r.reviewed}/{r.parts.length} {t('reviewed','समीक्षा भयो')}</small>
       {r.parts.map(p=><div className="row" key={p.id}><span>{p.date} · {p.community}</span><RequestStatus part={p}/></div>)}
     </article>)}
+    <Link className="text-link" to="/trips">{t('Track my trips','यात्रा हेर्नुहोस्')} →</Link>
     <RequestNotice/>
   </div>
 }

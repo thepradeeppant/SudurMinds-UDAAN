@@ -16,7 +16,7 @@ function Saved({id,request}){
     const draft={...request?.draft,kind:'saved',itinerary:id,version:saved.version}
     preview(draft).then(data=>{
       if(!active)return
-      const excluded=data.parts.filter(p=>request?.parts.some(o=>closed(o)&&o.community===p.community))
+      const excluded=data.parts.filter(p=>request?.parts.some(o=>closed(o)&&o.community_key===p.community_key))
       if(excluded.length)draft.exclude=[...new Set([...(draft.exclude||[]),...excluded.map(p=>p.community_key)])]
       set({...data,draft})
     }).catch(()=>{if(active)set({failed:true})})

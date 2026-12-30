@@ -98,6 +98,7 @@ def group(data):
         "date",
         "group_name",
         "group_type",
+        "split_stay",
         "items",
         "pickup",
         "pickup_start",
@@ -125,6 +126,7 @@ def group(data):
     budget = number(data.get("budget")) * (guests if basis == "person" else 1)
     terms = dict(
         common(data),
+        split_stay=flag(data,"split_stay"),
         guests=guests,
         date=date,
         start=start,
@@ -270,7 +272,7 @@ def check_line(line, cid, guests, stock):
         or rec["version"] != line["version"]
     ):
         abort(409)
-    detail = details(rec)
+    detail = details(rec,available=True)
     q = line["quantity"]
     if (
         detail["price"] != line["price"]
@@ -298,6 +300,7 @@ def check_line(line, cid, guests, stock):
     cutoff -= 3600 * detail["notice"] + 60 * detail["preparation"]
     calendar = schedule(rec)
     date = line["date"]
+    from .availability import remaining
     if (
         cutoff <= now()
         or date in calendar["blackouts"]
@@ -306,7 +309,7 @@ def check_line(line, cid, guests, stock):
             and slot["weekday"] in (None, day(date).weekday())
             and slot["start_min"] <= line["start"]
             and line["end"] <= slot["end_min"]
-            and (product or slot["capacity"] >= guests)
+            and (product or remaining(rec,detail,slot,day(date)) >= guests)
             for slot in calendar["slots"]
         )
     ):

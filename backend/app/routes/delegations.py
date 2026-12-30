@@ -24,7 +24,7 @@ def permissions(public):
         return {
             "delegations": rows(
                 """SELECT d.public_id,d.permission,d.expires_at,u.display_name
-            FROM (SELECT * FROM delegations UNION ALL SELECT * FROM marketplace_delegations) d
+            FROM (SELECT * FROM delegations UNION ALL SELECT * FROM marketplace_delegations UNION ALL SELECT * FROM allocation_delegations) d
             JOIN memberships m ON m.id=d.membership_id JOIN users u ON u.id=m.user_id
             WHERE d.provider_id=? AND d.revoked_at IS NULL AND d.expires_at>? AND m.status='active'""",
                 p["id"],
@@ -55,10 +55,11 @@ def permissions(public):
     days = g.data.get("days", 90)
     if type(days) is not int or not 1 <= days <= 365:
         abort(400)
-    permission = choice("permission", ("profile", "household", "listing", "inventory"))
+    permission = choice("permission", ("profile", "household", "listing", "inventory","allocation"))
     if m["user_id"] == g.user["id"]:
         abort(403)
     table = (
+        "allocation_delegations" if permission=="allocation" else
         "marketplace_delegations"
         if permission in ("listing", "inventory")
         else "delegations"
@@ -100,6 +101,7 @@ def permissions(public):
 def withdraw(public):
     fields()
     table = (
+        "allocation_delegations" if one("SELECT id FROM allocation_delegations WHERE public_id=?",public) else
         "marketplace_delegations"
         if one("SELECT id FROM marketplace_delegations WHERE public_id=?", public)
         else "delegations"

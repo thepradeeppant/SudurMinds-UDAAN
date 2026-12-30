@@ -42,10 +42,21 @@ def admin():
         abort(403)
 
 
+def begin_write():
+    for attempt in range(3):
+        try:
+            execute("BEGIN IMMEDIATE")
+            return
+        except sqlite3.OperationalError as error:
+            if getattr(error,"sqlite_errorcode",None) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED) or attempt==2:
+                raise
+            time.sleep(0.025*(attempt+1))
+
+
 def rate_limit(operation, identifier=""):
     # Commit attempts separately so a denied request still consumes its allowance.
     with get_db():
-        execute("BEGIN IMMEDIATE")
+        begin_write()
         for scope, limit in [(request.remote_addr or "local", 60), (identifier, 8)]:
             if not scope:
                 continue
@@ -94,7 +105,7 @@ def load_user():
         return
     g.user = user
     g.login = session
-    if request.path != "/api/auth/me":
+    if request.path != "/api/auth/me" and request.args.get("poll")!="1":
         session["last_seen"] = now()
         execute(
             "UPDATE sessions SET last_seen=? WHERE id=?",
@@ -172,6 +183,7 @@ def verify_csrf():
 
 
 def install_security(app):
+    app.extensions["pickup_secret"]=(app.secret_key or token()).encode()
     app.config["MAX_CONTENT_LENGTH"] = 16384
     app.extensions["csrf"] = URLSafeTimedSerializer(
         app.secret_key or token(), salt="sy-csrf"
@@ -215,8 +227,11 @@ def install_security(app):
         if request.path.startswith(("/api/discovery/", "/api/planner/")):
             execute("BEGIN")
             return
-        execute("BEGIN IMMEDIATE")
+        begin_write()
         load_user()
+        if g.user and request.path.startswith(("/api/coordinator/","/api/allocations/","/api/reservations/","/api/allocation-overrides/","/api/trips","/api/workflows/","/api/provider/tasks","/api/fulfilment/","/api/pickup/","/api/disputes","/api/requests","/api/request-parts/","/api/feedback","/api/notifications")):
+            from .workflow_deadlines import process
+            process()
 
     @app.errorhandler(HTTPException)
     def rejected(error):
@@ -260,5 +275,10 @@ def install_security(app):
             response.headers["X-Session-Seconds"] = str(max(0, deadline - now()))
         if g.get("clear_cookie") or (g.get("expired") and not g.get("new_cookie")):
             response.delete_cookie(COOKIE)
+        if response.status_code<400 and request.method in ("POST","PUT","PATCH","DELETE") and g.get("user"):
+            from .reservations import sweep
+            from .workflow_deadlines import synchronize
+            sweep()
+            synchronize()
         db.commit()
         return response

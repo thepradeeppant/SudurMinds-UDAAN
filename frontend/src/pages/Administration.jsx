@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import {Link} from 'react-router'
 import { Action, Codes, Field, Password, Status } from '../components/Forms'
 import { useAccount, useResource } from '../services/auth'
 import { CommunityScope } from './Coordinator'
@@ -10,6 +11,7 @@ export default function Administration(){
   if(code)return <Codes codes={[code]} close={()=>{set('');void update()}}/>
   return <>
     <h1>{t('Administration','प्रशासन')}</h1>
+    <Link className="text-link" to="/moderation/feedback">{t('Review feedback and deliveries','प्रतिक्रिया र सन्देश जाँच्नुहोस्')}</Link>
     <details><summary>{t('Create community','समुदाय बनाउनुहोस्')}</summary>
       <Action path="/admin/communities" label={t('Create community','समुदाय बनाउनुहोस्')} refresh>
         <Field name="name_en" label={t('English name','अङ्ग्रेजी नाम')}/>

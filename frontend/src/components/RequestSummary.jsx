@@ -37,6 +37,7 @@ export default function RequestSummary({part}){
     <Pickup terms={v}/>
     {v.phone&&<p>{t('Shared phone','साझा फोन')} · {v.phone}</p>}
     {v.diet&&<p>{t('Diet','खाना')} · {v.diet}</p>}
+    {v.split_stay&&<p>{t('Multiple hosts permitted','धेरै घरमा बस्न अनुमति')}</p>}
     {v.access&&<p>{t('Access','पहुँच')} · {v.access}</p>}
     {v.instructions&&<p>{t('Instructions','निर्देशन')} · {v.instructions}</p>}
     <small>{v.alternatives.length?v.alternatives.map(k=>t(...alternatives[k])).join(' · '):t('No substitutions','विकल्प छैन')} · {v.partial?t('May propose fewer items','कम परिमाण प्रस्ताव गर्न सकिन्छ'):t('Full quantity only','पूरै परिमाण मात्र')}</small>

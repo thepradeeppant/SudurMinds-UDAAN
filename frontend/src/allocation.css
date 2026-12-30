@@ -1,0 +1,16 @@
+.allocation {overflow-wrap:anywhere}
+.allocation :is(form,section,details,.al-provider) {min-width:0}
+.allocation summary {cursor:pointer;font-weight:600;padding-block:.65rem}
+.allocation :is(select,input,button) {max-width:100%}
+.allocation input[type="checkbox"] {width:auto}
+.allocation progress {width:100%;height:.55rem;accent-color:#16634e}
+.al-totals {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem}
+.al-totals div {background:#133e34;color:#fff;padding:1rem;border-radius:1rem}
+.al-totals strong {display:block;font-size:1.25rem}
+.al-provider {display:grid;gap:.35rem;border-inline-start:4px solid #29836d;padding:.85rem;background:#eff7f2;border-radius:.5rem}
+.al-provider .row {justify-content:space-between}
+.allocation .al-provider small {color:#355549}
+.allocation .row {flex-wrap:wrap}
+.allocation :is(.row,.rq-box)>* {min-width:0}
+.allocation button:disabled {opacity:.6;cursor:not-allowed}
+@media(max-width:480px){.allocation .rq-box{padding:.75rem}.allocation .row{gap:.5rem}.al-provider{padding:.65rem}}

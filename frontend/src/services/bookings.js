@@ -8,6 +8,7 @@ export const states={
   awaiting_allocation:['Awaiting allocation','बाँडफाँट बाँकी'],declined:['Declined','अस्वीकृत'],cancelled:['Cancelled','रद्द भयो']
 }
 export const events={...states,comment:['Message','सन्देश'],accepted:['Quote accepted','प्रस्ताव स्वीकार भयो'],
+  held:['Temporary hold placed','अस्थायी रोक्का'],partially_held:['Partial hold placed','आंशिक रोक्का'],
   amended:['Request amended','अनुरोध संशोधन भयो'],clarify:['Clarification needed','स्पष्टीकरण आवश्यक'],decline:states.declined,
   revised:['Quote revised','प्रस्ताव संशोधन भयो'],rejected:['Quote rejected','प्रस्ताव अस्वीकार भयो'],
   requote:['New quote requested','नयाँ प्रस्ताव मागियो'],budget_updated:['Budget revised','बजेट संशोधन भयो'],
@@ -24,13 +25,13 @@ export const requestPath=id=>'/requests/'+id
 export const inboxPath=id=>'/coordinator/requests/'+id
 
 // Keep only random keys and digests across refreshes, never contact details or form contents.
-export async function send(user,path,body){
-  const bytes=new TextEncoder().encode(JSON.stringify([user,path,body]))
+export async function send(user,path,body,method='POST'){
+  const bytes=new TextEncoder().encode(JSON.stringify([user,path,body,method]))
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.')
   const slot='sy-request-'+digest
   const key=sessionStorage.getItem(slot)||crypto.randomUUID()
   sessionStorage.setItem(slot,key)
-  const result=await api(path,'POST',{...body,key})
+  const result=await api(path,method,{...body,key})
   sessionStorage.removeItem(slot)
   return result
 }

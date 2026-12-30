@@ -14,7 +14,9 @@ Providers can manage their own listings or authorize a local coordinator to help
 
 Choose up to three communities along a route and plan a trip of one to three days. Compare the cost, the experiences and how much of your spending could go to local providers. Save a plan and send each community its part of your request.
 
-For a group, ask one community for a mix of services and products. You can check a quote, ask for changes or cancel from **My requests**. Agreeing to the terms leaves the request awaiting allocation. Nothing is reserved or charged.
+For a group, ask one community for a mix of services and products. You can check a quote, ask for changes or cancel from **My requests**. Once you agree, the coordinator can split work across willing providers and place temporary holds.
+
+Providers can accept or decline each assignment. A coordinator can record an authorized reply from someone who works offline. When everyone agrees, the traveller reviews the final price, times and community rules before confirming. The app tracks services, pickup and feedback. Payments and earnings reports are still ahead.
 
 ## Stack
 
@@ -73,6 +75,8 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-itinerary-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-booking-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-allocation-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-workflow-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
@@ -89,9 +93,26 @@ The fictional itinerary uses controlled times. If an old demo lacks route data, 
 ### Try a request
 
 1. Sign in as the demo traveller for community A. Save the sample itinerary and open **Booking review**. The outside wildlife visit stays separate, leaving NPR 3,250 for Reed Valley.
-2. The last seed enables the fictional **Group request** example. Choose **Use fictional group of 20**. Lunches cost NPR 7,000, bags cost NPR 10,000 and the guide charges NPR 2,000 for the group. Review the pickup window and send the request.
+2. Open **Group request** and choose **Use fictional group of 20**. Lunches cost NPR 7,000, bags cost NPR 10,000 and the guide charges NPR 2,000 for the group. Review the pickup window and send the request.
 3. In a separate browser profile, sign in as the demo coordinator for A. Open **Coordinator inbox**, find the same reference, start review and send a quote.
 4. Return to **My requests** and reopen the request to compare terms. Changes need your approval. Updates and messages stay in the app.
+
+### Share the work
+
+After the traveller accepts the quote, reopen the request as coordinator. Choose **Collective allocation**, check each item against its specification and select **Match**. **Generate proposal** shows two kitchens, three artisans and one guide sharing NPR 19,000. Each provider can opt in or pause.
+
+To try a shortage, open **Coordination**, pause Artisan C and recalculate. Five bags are missing. Hold the available portion, resume Artisan D and recalculate again. The other shares stay in place. **Approve and hold** protects capacity for up to 24 hours, subject to the service cutoff. The amounts are estimates until work is agreed and completed.
+
+### Confirm and collect
+
+1. In **Community operations**, open the request. Record a fictional assisted reply with a short reference. For self-service work, use the assigned provider’s **My work** screen. Try declining one share and filling the gap before verification.
+2. Choose **Verify coverage**. In **My trips**, the traveller reviews the services, total and cultural rules, then confirms. Each community confirms separately.
+3. During the service window, report delivery and have the traveller confirm receipt. For products, mark the goods ready. At pickup the traveller gets a short-lived code and the coordinator verifies it with the quantities collected.
+4. Leave feedback for a completed item. It stays private unless the traveller opts in and an independent reviewer approves publication.
+
+Keep the page open when offline. Check the latest status before retrying an unanswered action. The app never confirms work offline.
+
+The Flask command `process-workflows` checks deadlines and reminders between visits. Run it periodically if nobody is using the app. For a local messaging rehearsal, set `$env:EXTERNAL_DELIVERY_MODE = "simulated"` in the demo terminal before starting Flask. Use `process-notifications` in a second terminal with the same demo settings. This only updates the local queue.
 
 ### A road check in Sudurpashchim
 

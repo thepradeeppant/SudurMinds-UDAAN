@@ -24,11 +24,13 @@ export default function CoordinatorRequest(){
     <Link to="/coordinator/requests" className="text-link">← {t('Coordinator inbox','संयोजकको इनबक्स')}</Link>
     <div className="row"><h1>{p.reference}</h1><RequestStatus part={p}/></div>
     <h2>{p.community}</h2>
+    {p.workflow&&<Link className="primary" to={'/workflows/'+id}>{t('Open workflow','कार्य हेर्नुहोस्')} →</Link>}
+    {p.status==='awaiting_allocation'&&!p.confirmed_at&&<Link className="primary" to={path+'/allocation'}>{t('Collective allocation','सामूहिक बाँडफाँट')} →</Link>}
     {active&&<p>{p.overdue&&t('Overdue · ','ढिलो · ')}{p.first_response?t('Resolution target','निर्णय लक्ष्य'):t('Reply by','जवाफ दिने समय')} · {dateTime((p.first_response?p.resolution_due:p.response_due)*1000,language)}</p>}
-    {p.kind==='group'&&<p>{t('Collective request · verify capacity later. A quote is required.','सामूहिक अनुरोध · क्षमता जाँच बाँकी। प्रस्ताव आवश्यक छ।')}</p>}
+    {active&&p.kind==='group'&&<p>{t('Collective request · verify capacity later. A quote is required.','सामूहिक अनुरोध · क्षमता जाँच बाँकी। प्रस्ताव आवश्यक छ।')}</p>}
     <RequestSummary part={p}/>
     <Total amount={p.total} guests={p.guests} estimate={!q}/>
-    <RequestNotice/>
+    {!p.confirmed_at&&<RequestNotice/>}
     {q&&<QuoteComparison part={p} quote={q}/>}
     {['submitted','revision_requested'].includes(p.status)&&<button className="primary" disabled={op.busy} onClick={()=>review()}>{t('Start review','समीक्षा थाल्नुहोस्')}</button>}
     <div className="row">

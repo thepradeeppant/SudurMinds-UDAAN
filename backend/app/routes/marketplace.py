@@ -41,7 +41,7 @@ def community_detail(public):
 
 
 def item(rec, wanted=None, group=1):
-    offer = details(rec)
+    offer = details(rec,available=True)
     result = {
         **pub.public_fields(rec),
         **offer,
