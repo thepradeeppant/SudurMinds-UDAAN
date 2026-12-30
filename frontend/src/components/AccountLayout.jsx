@@ -11,6 +11,7 @@ export default function AccountLayout() {
   const has = role => user?.memberships.some(m=>m.role===role && m.status==='active')
   const nav=[
     ['/account',t('Profile','प्रोफाइल')],
+    ['/itineraries',t('My itineraries','मेरा यात्रा योजना')],
     ['/security',t('Security','सुरक्षा')],
     ['/memberships',t('Memberships','सदस्यता')],
     ['/invitation',t('Accept invitation','निमन्त्रणा स्वीकार्नुहोस्')],

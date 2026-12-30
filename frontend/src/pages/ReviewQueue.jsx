@@ -19,6 +19,7 @@ function Review({item}){
     {item.content.image&&<p>{t('Image ID','तस्बिर सङ्केत')} · {item.content.image} · {item.content.image_alt}</p>}
     {item.category&&<>
       <strong>{money(item,t)}</strong>
+      <p>{t('Check recipient, interest and occupancy','प्राप्तकर्ता, रुचि र क्षमता जाँच्नुहोस्')} · {item.beneficiary} · {item.interest} · {item.occupancy||'—'} {item.dietary}</p>
       <p>{t('Duration (min), group size, notice (h), preparation (min)','अवधि, समूह, सूचना, तयारी')} · {item.duration} · {item.minimum}–{item.capacity} · {item.notice} · {item.preparation}</p>
       {item.content.rooms&&<p>{item.content.rooms} {t('rooms','कोठा')} · {item.content.beds} {t('beds','ओछ्यान')}</p>}
       {item.point&&<p>{item.point} · {item.instructions} · {item.quantity} {item.measure}</p>}

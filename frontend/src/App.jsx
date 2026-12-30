@@ -28,11 +28,17 @@ import ReviewQueue from './pages/ReviewQueue'
 import ImportPreview from './pages/ImportPreview'
 import PlanRoute from './pages/PlanRoute'
 import MeetingPoints from './pages/MeetingPoints'
+import ItineraryPreferences from './pages/ItineraryPreferences'
+import CompareItineraries from './pages/CompareItineraries'
+import ItineraryEditor from './pages/ItineraryEditor'
+import SavedItineraries from './pages/SavedItineraries'
+import './itinerary.css'
 
 export default function App() {
   const [language,setLanguage]=useState('en')
   const [user,setUser]=useState()
   const [revision,setRevision]=useState(0)
+  const [draft,setDraft]=useState(null)
   const text=translations[language]
   const t=(en,ne)=>language==='ne'?ne:en
   useEffect(()=>{
@@ -65,12 +71,15 @@ export default function App() {
     if(preference)setLanguage(current.preferred_language)
     setRevision(n=>n+1)
   }
-  return <BrowserRouter><AccountContext.Provider value={{user,setUser,update,revision,text,t,language,setLanguage}}>
+  return <BrowserRouter><AccountContext.Provider value={{user,setUser,update,revision,text,t,language,setLanguage,draft,setDraft}}>
     <div className="shell flex min-h-svh flex-col" lang={language}>
       <Header />
       <Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/plan" element={<PlanRoute/>}/>
+        <Route path="/itinerary" element={<ItineraryPreferences/>}/>
+        <Route path="/itinerary/compare" element={<CompareItineraries/>}/>
+        <Route path="/itinerary/edit" element={<ItineraryEditor/>}/>
         <Route path="/explore" element={<Explore/>}/>
         <Route path="/communities" element={<Communities/>}/>
         <Route path="/communities/:id" element={<Community/>}/>
@@ -81,7 +90,9 @@ export default function App() {
           <Route path="recovery" element={<Recovery/>}/>
         </Route>
         <Route element={<ProtectedRoute/>}>
+          <Route path="itineraries/:id" element={<ItineraryEditor/>}/>
           <Route element={<AccountLayout/>}>
+            <Route path="itineraries" element={<SavedItineraries/>}/>
             <Route path="account" element={<Profile/>}/>
             <Route path="security" element={<Security/>}/>
             <Route path="invitation" element={<Invitation/>}/>

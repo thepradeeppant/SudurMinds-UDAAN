@@ -12,11 +12,13 @@ from . import (  # noqa: F401
     discovery,
     households,
     imports,
+    itineraries,
     listings,
     marketplace,
     media,
     meeting_points,
     memberships,
+    planner,
     providers,
     reviews,
 )

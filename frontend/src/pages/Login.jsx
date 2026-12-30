@@ -16,6 +16,6 @@ export default function Login() {
       <Field name="password" type="password" maxLength={256} autoComplete="current-password" label={t('Password','पासवर्ड')}/>
     </Action>
     <Link className="text-link" to="/recovery">{t('Forgot password?','पासवर्ड बिर्सनुभयो?')}</Link>
-    <p>{t('New here?','नयाँ हुनुहुन्छ?')} <Link className="text-link" to="/register">{t('Create account','खाता बनाउनुहोस्')}</Link></p>
+    <p>{t('New here?','नयाँ हुनुहुन्छ?')} <Link state={state} className="text-link" to="/register">{t('Create account','खाता बनाउनुहोस्')}</Link></p>
   </>
 }

@@ -12,7 +12,7 @@ Browse communities and search for meals, stays, guides, cultural activities, far
 
 Providers can manage their own listings or authorize a local coordinator to help. A second person checks each submission before it goes public.
 
-Try the route demo to see how much driving a stop adds. Compare up to three communities on a map or in a list. The examples use fictional meeting points and controlled times. We still need verified locations and road estimates for a live route. Personalized itineraries and orders are planned.
+Choose up to three communities along a route and plan a trip of one to three days. Compare the cost, the experiences and how much of your spending could go to local providers. You can change the schedule and save a plan to check again later. Bookings and orders are still ahead of us.
 
 ## Stack
 
@@ -59,7 +59,7 @@ To check recovery, stop Flask while the page is open. Wait for the connection er
 
 Create a traveller account with an email or phone and a password of at least eight characters. Save your recovery codes privately. The local pilot sends no email or SMS and leaves contact details unverified.
 
-## Try the marketplace and route demo
+## Try the marketplace, route and itinerary demo
 
 Development starts empty. For a separate demo, stop Flask and open a new PowerShell terminal at the root. Keep Vite running. Use the first two lines whenever starting a demo session. Run the administrator and seed commands once on a fresh demo database.
 
@@ -69,14 +69,25 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app db-upgrade
 .\.venv\Scripts\python.exe -m flask --app backend.app create-admin
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-itinerary-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
-On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. A fresh demo creates three fictional communities, six offerings and unique local sign-ins. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
+On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. The first seed creates three fictional communities, six offerings and unique local sign-ins. The optional second seed adds eleven examples for the itinerary planner. Run each seed only once. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
 
 Open [Plan a route](http://127.0.0.1:5173/plan), choose **Choose manually** and keep the example departure at 7 am Nepal time on the day after seeding. Select **20** and **Find stops**, then add Reed Valley. The direct drive is 90 minutes and the new drive is 110 minutes. Remove the stop and try 19 minutes to see it drop out. The examples repeat weekly for 12 weeks. Use a matching day if returning later.
 
-The Dhangadhi to Shuklaphanta example is for practice only. Development opens in browse mode. A previously seeded demo has no route fixtures, so keep it intact and use a fresh path ending in `demo.sqlite3` for this example. The map uses Leaflet and a local diagram. No map service key is needed.
+Open [Itinerary](http://127.0.0.1:5173/itinerary) and select **Open sample itinerary**. The two-day trip costs NPR 4,250, including NPR 3,250 in projected community spending. Remove the artisan workshop to see both figures drop by NPR 400. Sign in to save the plan privately. A saved plan reserves nothing.
+
+To plan your own trip, select a stop and choose **Create itinerary**. Enter your total or per-person budget. Leave unknown costs blank and use zero only for charges already included or inapplicable. Try **Budget Friendly**, **Best Experience** and **Community Impact**. Plans that win multiple modes appear once.
+
+The fictional itinerary uses controlled times. If an old demo lacks route data, preserve it and use a fresh path ending in `demo.sqlite3`. Development opens in browse mode with a separate public road comparison.
+
+### A road check in Sudurpashchim
+
+We compared driving from [Dhangadhi Bus Park](https://mapcarta.com/N1459879748) to the road near the [mapped reserve office](https://mapcarta.com/N4445359089), with and without [Mahendranagar Park](https://mapcarta.com/W249854445). The stop added about three minutes of driving in the saved estimate. The road point is 147 metres from the office marker. The entrance, community access and current road conditions still need local verification.
+
+The preview uses a saved [OSRM / FOSSGIS](https://routing.openstreetmap.de/about.html) comparison with map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL. [Report a map correction](https://www.openstreetmap.org/fixthemap). No service key is needed.
 
 To return to development, stop Flask with **Ctrl+C**, close the demo terminal and start Flask from a fresh terminal. Keep real partner records out of the demo.
 

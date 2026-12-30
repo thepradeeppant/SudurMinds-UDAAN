@@ -5,6 +5,7 @@ import {local} from '../services/marketplace'
 import {defaults,remember,restore,clearJourney} from '../services/journey'
 import {requestJourney,reason} from '../services/discovery'
 import RouteForm from '../components/RouteForm'
+import Corridor from '../components/Corridor'
 import LocationConsent from '../components/LocationConsent'
 import RouteResults from '../components/RouteResults'
 import {Status} from '../components/Forms'
@@ -70,8 +71,15 @@ function Planner({places,options}){
   }
   return <>
     {mode==='demo'&&<p className="demo-note">{t('Fictional demo · Locations and driving times are illustrative. Do not use for navigation.','काल्पनिक नमुना · स्थान र यात्रा समय उदाहरण हुन्। वास्तविक यात्रामा प्रयोग नगर्नुहोस्।')}</p>}
-    {disabled?<p role="status">{reason('disabled',t)}</p>:<LocationConsent places={places} disabled={!!request} onSuggest={origin=>change({origin})}/>}
-    <RouteForm {...{form,places,change,disabled}} submit={()=>run(form,'search')} reset={()=>change(defaults(places,mode))} busy={!!request}/>
+    {disabled?<Corridor/>:<>
+      <LocationConsent places={places} disabled={!!request} onSuggest={origin=>change({origin})}/>
+      <RouteForm {...{form,places,change,disabled}} submit={()=>run(form,'search')} reset={()=>change(defaults(places,mode))} busy={!!request}/>
+    </>}
+    {disabled&&<p role="status">{reason('disabled',t)}</p>}
+    {mode==='demo'&&<div className="flex flex-wrap items-center gap-4">
+      <Link className="secondary" to="/itinerary">{t('Try the itinerary demo','यात्रा नमुना हेर्नुहोस्')} →</Link>
+      <details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>
+    </div>}
     {request&&<p role="status">{t('Checking routes and availability…','मार्ग र उपलब्धता जाँच्दै…')}</p>}
     {retry&&<div role="alert">{reason(result.reason,t)} <button className="text-link" onClick={()=>run(retry.params,retry.action)}>{t('Retry','पुनः प्रयास')}</button></div>}
     {(disabled||retry)&&<Browse/>}

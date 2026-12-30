@@ -295,10 +295,18 @@ def register_commands(app):
         for address, pwd in output:
             click.echo(f"{address}  {pwd}")
 
+    @app.cli.command("seed-itinerary-demo")
+    def seed_itinerary():
+        from .demo_itineraries import seed
+
+        seed()
+        click.echo("Fictional itinerary examples added.")
+
     @app.cli.command("cleanup-expired")
     def cleanup():
         day = 86400
         with get_db():
+            execute("DELETE FROM itineraries WHERE expires_at<=?", now())
             execute(
                 "DELETE FROM sessions WHERE expires_at<=? OR revoked_at<=? OR last_seen<=?",
                 now() - 7 * day,

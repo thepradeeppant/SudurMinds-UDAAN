@@ -3,11 +3,12 @@ import {useAccount} from '../services/auth'
 import {dateTime} from '../services/marketplace'
 import {pointId,position} from '../services/journey'
 import JourneySummary from './JourneySummary'
+import {Link} from 'react-router'
 import StopCard from './StopCard'
 const RouteMap=lazy(()=>import('./RouteMap'))
 
 export default function RouteResults({data,form,places,max,update}){
-  const {t,language}=useAccount()
+  const {t,language,setDraft}=useAccount()
   const [highlight,setHighlight]=useState(null)
   const [map,setMap]=useState(false)
   const {limit,scope}=form
@@ -22,6 +23,7 @@ export default function RouteResults({data,form,places,max,update}){
   }
   return <>
     <JourneySummary {...{data,limit,scope,max,update}}/>
+    {data.within&&data.selected.length>0&&<Link className="primary mt-3" to="/itinerary" onClick={()=>setDraft(null)}>{t('Create itinerary','यात्रा योजना बनाउनुहोस्')} →</Link>}
     <div className="result-heading">
       <h2 aria-live="polite">{data.matches.length?t('Community stops','समुदायका बिसौनी')+' · '+data.matches.length:t('No matching stops','मिल्ने बिसौनी भेटिएन')}</h2>
       <p>{data.mode==='demo'?t('Controlled demo','नमुना समय'):'© openrouteservice · © OpenStreetMap contributors'} · {dateTime(data.estimated_at*1000,language)}</p>

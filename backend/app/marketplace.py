@@ -8,6 +8,16 @@ from . import publication as pub
 from .db import execute, one
 
 ACTIVITIES = ("person", "group", "session")
+INTERESTS = {
+    "meal": "food",
+    "guide": "nature",
+    "workshop": "workshop",
+    "farm": "farm",
+    "product": "shopping",
+    "culture": "culture",
+    "stay": "stay",
+}
+TAGS = (*INTERESTS.values(), "craft")
 UNITS = {
     "meal": ("person", "meal", "group"),
     "stay": ("room_night", "person_night"),
@@ -48,6 +58,10 @@ def validate(data):
         "instructions",
         "rooms",
         "beds",
+        "occupancy",
+        "beneficiary",
+        "interest",
+        "dietary",
     }:
         abort(400)
     cat = pub.clean(data.get("category"))
@@ -72,6 +86,14 @@ def validate(data):
     if result["minimum"] > result["capacity"]:
         abort(400)
     result["content"] = pub.content(data.get("content"), INFO)
+    result["beneficiary"] = data.get("beneficiary", "local")
+    result["interest"] = data.get("interest", INTERESTS[cat])
+    result["dietary"] = pub.clean(data.get("dietary", ""), 80) if cat == "meal" else ""
+    if (
+        result["beneficiary"] not in ("local", "external", "unknown")
+        or result["interest"] not in TAGS
+    ):
+        abort(400)
     if product:
         for key in ("point", "instructions"):
             result[key] = pub.clean(data.get(key), 160, True)
@@ -81,6 +103,8 @@ def validate(data):
         if result["capacity"] > beds:
             abort(400)
         result["content"].update(rooms=rooms, beds=beds)
+        if data.get("occupancy") is not None:
+            result["occupancy"] = pub.number(data["occupancy"], 1, beds)
     return result
 
 
@@ -122,6 +146,16 @@ def save(p, offer, auth, rec=None, version=None):
                 rec["id"],
                 "g" if offer["unit"] in ("kg", "100g") else "count",
             )
+    execute(
+        """INSERT INTO listing_planning_details(listing_id,occupancy,beneficiary,interest,dietary)
+      VALUES(?,?,?,?,?) ON CONFLICT(listing_id) DO UPDATE SET occupancy=excluded.occupancy,
+      beneficiary=excluded.beneficiary,interest=excluded.interest,dietary=excluded.dietary""",
+        rec["id"],
+        offer.get("occupancy"),
+        offer.get("beneficiary", "local"),
+        offer.get("interest", INTERESTS[offer["category"]]),
+        offer.get("dietary", ""),
+    )
     if offer["category"] == "product":
         execute(
             "INSERT OR REPLACE INTO pickup_points VALUES(?,?,?)",
@@ -145,6 +179,18 @@ def details(rec):
         abort(404)
     data = one("SELECT " + ",".join(COLUMNS) + " FROM listings WHERE id=?", rec["id"])
     data["free"] = bool(data["free"])
+    data.update(
+        one(
+            "SELECT occupancy,beneficiary,interest,dietary FROM listing_planning_details WHERE listing_id=?",
+            rec["id"],
+        )
+        or {
+            "occupancy": None,
+            "beneficiary": "local",
+            "interest": INTERESTS[data["category"]],
+            "dietary": "",
+        }
+    )
     data.update(
         one(
             "SELECT point,instructions FROM pickup_points WHERE listing_id=?", rec["id"]
