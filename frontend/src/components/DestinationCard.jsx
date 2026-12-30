@@ -17,6 +17,6 @@ export default function DestinationCard({p,choose}){
  return <button key={k} className="text-link" aria-label={title+' '+name} onClick={()=>choose({[k]:p.public_id})}>{title} {i?'↙':'↗'}</button>
  })}
  </div>
- {p.community&&<Link className="text-link" to={'/communities/'+p.community}>{t('See demo hosts','नमुना प्रदायक हेर्नुहोस्')} →</Link>}
+ {p.community&&<Link className="text-link" to={'/communities/'+p.community}>{p['community_'+language]||t('Meet the hosts','आयोजक हेर्नुहोस्')} →</Link>}
  </article>
 }

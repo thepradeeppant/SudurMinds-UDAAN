@@ -42,7 +42,7 @@ def seed():
     with get_db():
         execute("BEGIN IMMEDIATE")
         point = one(
-            "SELECT * FROM meeting_points WHERE name_en='Demo hall A' AND source_reference='fictional'"
+            "SELECT * FROM meeting_points WHERE name_en IN ('Reed Valley Hall','Demo hall A') AND source_reference='fictional'"
         )
         if (
             not point
@@ -78,7 +78,7 @@ def seed():
             for name, cat, unit, _ in PRICES:
                 attrs = {
                     "quality": "Demo standard",
-                    "location": "Demo hall A",
+                    "location": "Reed Valley Hall",
                     "requirements": "Fictional group example",
                 }
                 if cat == "product":
@@ -143,10 +143,10 @@ def seed():
                             "title": title,
                             "description": "Fictional collective example.",
                             "language": "en",
-                            "location": "Demo hall A",
+                            "location": "Reed Valley Hall",
                             "allergens": "Check with kitchen",
                         },
-                        "point": "Demo hall A",
+                        "point": "Reed Valley Hall",
                         "instructions": "Collect at the desk",
                         "dietary": "vegetarian",
                     }

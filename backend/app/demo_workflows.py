@@ -30,7 +30,7 @@ def seed():
             cid,
         )
         point = one(
-            "SELECT public_id FROM meeting_points WHERE community_id=? AND name_en='Demo hall A' AND source_reference='fictional'",
+            "SELECT public_id FROM meeting_points WHERE community_id=? AND name_en IN ('Reed Valley Hall','Demo hall A') AND source_reference='fictional'",
             cid,
         )
         if not point or not m:
@@ -49,7 +49,7 @@ def seed():
                 pid = x["pid"]
                 key = uid()
                 data = json.loads(x["content"])
-                attrs = {"location": "Demo hall A", "quality": "Fictional sample"}
+                attrs = {"location": "Reed Valley Hall", "quality": "Fictional sample"}
                 if x["category"] == "product":
                     attrs["pickup"] = point["public_id"]
                 if x["category"] == "meal":

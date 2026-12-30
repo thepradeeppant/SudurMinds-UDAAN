@@ -7,6 +7,11 @@ from flask import current_app
 from .db import execute, one, uid
 from .security import now
 
+VILLAGES = {
+    "A": ("Reed Valley", "नर्कट उपत्यका"),
+    "B": ("Orchard Hill", "फलबारी डाँडा"),
+    "C": ("Clay Bend", "माटो गाउँ"),
+}
 NODES = {
     "O": (28.70, 80.60),
     "A": (28.79, 80.52),
@@ -61,12 +66,12 @@ def seed_points(cid, letter):
         execute(
             """INSERT INTO meeting_points(public_id,community_id,name_en,name_ne,latitude,longitude,accuracy_metres,
         point_type,access_notes,car_access,taxi_access,is_primary,source_reference,consent_reference,verification_status,
-        created_by,editor,verified_by,verified_at,expires_at) VALUES(?,?,?,?,?,?,1000,'hall','Demo',?,?,?,
+        created_by,editor,verified_by,verified_at,expires_at) VALUES(?,?,?,?,?,?,1000,'hall','Fictional',?,?,?,
         'fictional','fictional','verified',?,?,?,?,?)""",
             uid(),
             cid,
-            "Demo hall " + code,
-            "नमुना भवन " + code,
+            VILLAGES[code][0] + " Hall" if code in VILLAGES else "Demo hall " + code,
+            VILLAGES[code][1] + " भवन" if code in VILLAGES else "नमुना भवन " + code,
             *NODES.get(code, (28.81, 80.46)),
             accessible,
             accessible,

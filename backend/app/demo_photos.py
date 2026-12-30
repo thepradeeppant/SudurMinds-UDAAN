@@ -2,8 +2,62 @@
 
 from urllib.parse import quote
 
-# Commons file, author, CC BY-SA version, English and Nepali captions.
+from .demo_stops import CRAFTS, HOSTS, MEALS
+
+# Commons file, author, licence (CC BY-SA version or CC0), English and Nepali captions.
 PHOTOS = {
+    "dhikri": ("Dhikri_Tharu_Food.jpg", "Janak Bhatta", "4.0", "Dhikri", "ढिक्री"),
+    "milk": (
+        "Foxtail_millet_kheer.jpg",
+        "Medhi jyoti",
+        "4.0",
+        "Foxtail millet kheer",
+        "कागुनोको खिर",
+    ),
+    "lokta": (
+        "Fabrication_papier_lokta.jpg",
+        "Gozitano",
+        "4.0",
+        "Lokta papermaking",
+        "लोक्टा कागज बनाउने काम",
+    ),
+    "loom": ("Loom_nepal.jpg", "Krish Dulal", "3.0", "A loom in Nepal", "नेपालको तान"),
+    "wool": (
+        "Winding_of_the_wool_in_Nepal.jpg",
+        "Peter van der Sluijs",
+        "3.0",
+        "Winding wool in Nepal",
+        "ऊनको डल्लो बनाउँदै",
+    ),
+    "apple": (
+        "Apple_garden,Mustang,Nepal.jpg",
+        "Misan Rai",
+        "4.0",
+        "Apple orchard, Mustang",
+        "स्याउबारी, मुस्ताङ",
+    ),
+    "apples": (
+        "Mustang_Apples.jpg",
+        "Pratap Baniya",
+        "4.0",
+        "Apples from Mustang",
+        "मुस्ताङका स्याउ",
+    ),
+    "batuk": (
+        "Batuk_(Nepali_Lentil_Bread_or_Doughnut).jpg",
+        "SristiAwasthi21",
+        "CC0",
+        "Batuk",
+        "बटुक",
+    ),
+    "maize": ("Maize_cob.jpg", "Azorbli", "4.0", "Maize cob", "मकैको घोगा"),
+    "banana": (
+        "Banana_Plantation_Kolli_hills_JEG3436.jpg",
+        "PJeganathan",
+        "4.0",
+        "Banana plantation, Kolli Hills, India",
+        "केराबारी, कोल्ली हिल्स, भारत",
+    ),
     "dadeldhura": (
         "View_from_AmarGadi_DadelDhura.jpg",
         "Imsurit",
@@ -170,29 +224,9 @@ PHOTOS = {
     ),
 }
 
-REGIONAL = {
-    "Dhangadhi": "ghodaghodi",
-    "Attariya": "karnali",
-    "Lamki Chuha": "breakfast",
-    "Tikapur": "weave",
-    "Chaumala": "basket",
-    "Masuriya": "lunch",
-    "Mahendranagar": "dodhara",
-    "Daiji": "park",
-    "Amargadhi": "fort",
-    "Syauli": "dadeldhura",
-    "Dasharathchand": "flatlands",
-    "Patan": "baitadi",
-    "Darchula Khalanga": "darchula",
-    "Gokuleshwar": "mountains",
-    "Dipayal": "doti",
-    "Silgadhi": "temple",
-    "Chainpur": "bajhang",
-    "Sunkuda": "valley",
-    "Mangalsen": "lake",
-    "Sanfebagar": "achham",
-    "Martadi": "bajura",
-    "Dhulachaur": "hills",
+MEAL_PICTURES = {dish[0][0]: dish[2] for dish in MEALS.values()}
+CRAFT_PICTURES = {
+    title[0]: photo for a, b, photo in CRAFTS.values() for title in (a, b)
 }
 CONTROLLED = {"Reed Valley": "basket", "Orchard Hill": "fruit", "Clay Bend": "pottery"}
 
@@ -211,8 +245,9 @@ def credit(key):
 
 def community_photo(title):
     key = CONTROLLED.get(title)
-    if title.endswith(" · Demo"):
-        key = REGIONAL.get(title.removesuffix(" · Demo"))
+    host = HOSTS.get(title.partition(" · ")[0])
+    if host:
+        key = host.photo
     return credit(key) if key else None
 
 
@@ -223,12 +258,24 @@ def illustration(item):
     text = item["title"].casefold()
     category = item["category"]
     key = scene["key"]
-    if category == "meal":
+    if item["title"] in MEAL_PICTURES:
+        key = MEAL_PICTURES[item["title"]]
+    elif item["title"] in CRAFT_PICTURES:
+        key = CRAFT_PICTURES[item["title"]]
+    elif category == "meal":
         key = "breakfast" if "breakfast" in text or "sel roti" in text else "lunch"
     elif category == "stay":
         key = "stay"
     elif category == "farm":
-        key = "fruit" if "orchard" in text else "farm"
+        key = (
+            "apple"
+            if "apple" in text
+            else "banana"
+            if "banana" in text
+            else "fruit"
+            if "orchard" in text
+            else "farm"
+        )
     elif category in ("workshop", "product"):
         if "clay" in text or "potter" in text:
             key = "pottery"

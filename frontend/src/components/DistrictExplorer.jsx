@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {useAccount} from '../services/auth'
 import DestinationCard from './DestinationCard'
 
-const districts={Kailali:'कैलाली',Kanchanpur:'कञ्चनपुर',Dadeldhura:'डडेलधुरा',Baitadi:'बैतडी',Darchula:'दार्चुला',Doti:'डोटी',Bajhang:'बझाङ',Achham:'अछाम',Bajura:'बाजुरा'}
+import {districts} from '../services/districts'
 const trips=[
  ['Dhangadhi','Ghodaghodi Lake'],['Mahendranagar','Dodhara Chandani suspension bridge'],
  ['Attariya','Amargadhi Fort'],['Amargadhi','Patan'],['Patan','Darchula Khalanga'],
@@ -19,7 +19,7 @@ export default function DistrictExplorer({places,change,form,run}){
  const [count,show]=useState(6)
  const [picked,pick]=useState('0')
  const results=places.filter(p=>(!district||district===p.district)&&
-   (query.trim()?[p.name_en,p.name_ne,p.district,districts[p.district],...p.aliases].some(x=>normalize(x).includes(normalize(query))):district||p.featured))
+   (query.trim()?[p.name_en,p.name_ne,p.district,districts[p.district],p.community_en||'',p.community_ne||'',...p.aliases].some(x=>normalize(x).includes(normalize(query))):district||p.featured))
  const routes=trips.map(([a,b])=>[a,b].map(n=>places.find(p=>p.name_en===n))).filter(pair=>pair.every(Boolean))
  function choose(value){
    change(value)

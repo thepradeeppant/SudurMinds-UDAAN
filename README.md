@@ -92,7 +92,9 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 
 On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. The first seed creates three fictional communities, six offerings and unique local sign-ins. The optional second seed adds eleven examples for the itinerary planner. Run each seed only once. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
 
-The last seed adds 22 fictional communities, 88 providers and 176 offers near mapped towns. It needs the preceding seeds. All host details, prices, pickup arrangements and sample expenses are for practice. Check the sample day's transport, entry fees and taxes before using the planner.
+The last seed adds 40 fictional host groups, 160 providers and 320 offers across nine districts. It needs the preceding seeds. The full demo has 43 communities and 344 offerings, including the three controlled examples. Check the sample day's transport, entry fees and taxes before using the planner.
+
+In **Communities**, try searching for **ढिक्री**, **allo** or **paper**. Select a district and open a card to see two short readings under **Around the district**. The [regional guide](backend/app/demo_guides.py) links to public sources. The [host names and menus](backend/app/demo_stops.py), service times, prices and shared meeting points are fictional. No listing implies a real partnership, booking or park permit.
 
 Try **Dhangadhi → Ghodaghodi Lake** and look for the bamboo workshop in Chaumala or lunch in Masuriya. Expand **More experiences** to see all activities, prices and pickup times. The [Communities page](http://127.0.0.1:5173/communities) has the full demo directory. Photos illustrate a region or activity. They don't identify participating providers or their premises.
 
@@ -169,7 +171,7 @@ The Flask commands `db-status`, `db-backup` and `cleanup-expired` check the migr
 
 ## Sources and licence
 
-The separate demo uses locally stored [Wikimedia Commons photographs](backend/demo_media/). Each caption links to its source, photographer and Creative Commons licence. The [credit list](backend/app/demo_photos.py) records the original filenames and CC BY-SA versions for the web previews. These photos retain their own licences.
+The separate demo uses locally stored [Wikimedia Commons photographs](backend/demo_media/). Each caption links to its source, photographer and licence or public domain dedication. The [credit list](backend/app/demo_photos.py) records the original filenames, CC BY-SA versions and CC0 dedication. Illustrations may show the same activity or crop in a different district or country.
 
 The [MIT licence](LICENSE) covers project code. The [regional data](data/processed/sudurpashchim/) is derived from the [Geofabrik Nepal extract](https://download.geofabrik.de/asia/nepal.html) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The [source record](data/processed/sudurpashchim/attribution.json) describes our static speed assumptions, informed by the [OSRM car profile](https://github.com/Project-OSRM/osrm-backend/blob/master/profiles/car.lua). Regional background comes from the [Nepal Tourism Board](https://ntb.gov.np/en/sudurpaschim-province).
 

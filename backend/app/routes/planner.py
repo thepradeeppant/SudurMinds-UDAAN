@@ -24,7 +24,7 @@ def planner_options():
             if pub.visible(r)
         }
         point = one(
-            "SELECT public_id FROM meeting_points WHERE name_en='Demo hall A' AND source_reference='fictional' AND verification_status='verified' AND expires_at>unixepoch()"
+            "SELECT public_id FROM meeting_points WHERE name_en IN ('Reed Valley Hall','Demo hall A') AND source_reference='fictional' AND verification_status='verified' AND expires_at>unixepoch()"
         )
         if point and all(x[0] in available for x in SAMPLE):
             first = one(

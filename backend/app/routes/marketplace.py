@@ -11,12 +11,36 @@ def demo():
     return current_app.config["APP_ENV"] in ("demo", "testing")
 
 
+def community_info(rec, full=False):
+    result = pub.public_fields(rec)
+    if demo() and "fictional" in (rec["authority"] or ""):
+        from ..db import one
+        from ..demo_guides import GUIDES
+        from ..demo_stops import CRAFTS, HOSTS, MEALS
+
+        place = one(
+            """SELECT p.name_en FROM regional_destinations d JOIN places p ON p.id=d.place_id
+            WHERE d.community_id=? AND p.verification_status='demo' AND p.status='active'""",
+            rec["community_id"],
+        )
+        host = HOSTS.get(place["name_en"]) if place else None
+        if host:
+            result["specialties"] = [MEALS[m][0] for m in host.meals] + [
+                CRAFTS[host.craft][0]
+            ]
+            notes = [GUIDES[k] for k in host.reading]
+            result["topics"] = [[n["title"], n["title_ne"]] for n in notes]
+            if full:
+                result["guide"] = notes
+    return result
+
+
 def communities():
     for rec in rows(
         "SELECT * FROM publication_permissions WHERE kind='community' AND state='published'"
     ):
         if pub.visible(rec):
-            yield pub.public_fields(rec)
+            yield community_info(rec)
 
 
 @api.get("/public/communities")
@@ -37,11 +61,11 @@ def community_detail(public):
         )
         if pub.visible(p)
     ]
-    return {**pub.public_fields(rec), "providers": profiles, "demo": demo()}
+    return {**community_info(rec, full=True), "providers": profiles, "demo": demo()}
 
 
 def item(rec, wanted=None, group=1):
-    offer = details(rec,available=True)
+    offer = details(rec, available=True)
     result = {
         **pub.public_fields(rec),
         **offer,
@@ -89,11 +113,15 @@ def search():
     matches = []
     for rec in rows(
         """SELECT x.* FROM publication_permissions x JOIN listings l ON x.id=l.id
-        WHERE x.state='published' AND l.price BETWEEN ? AND ? AND (?='' OR l.category=?)""",
+        WHERE x.state='published' AND l.price BETWEEN ? AND ? AND (?='' OR l.category=?)
+        AND (?='' OR x.community_id IN (SELECT community_id FROM publication_permissions
+        WHERE kind='community' AND public_id=?))""",
         low,
         high,
         q.get("category", ""),
         q.get("category", ""),
+        q.get("community", ""),
+        q.get("community", ""),
     ):
         if not pub.visible(rec):
             continue

@@ -63,9 +63,8 @@ def demo_catalog(cid, letter):
     g.user = coordinator
     community = pub.create("community", cid)
     valley = letter == "A"
-    name = ("Reed Valley", "नर्कट उपत्यका") if valley else ("Orchard Hill", "फलबारी डाँडा")
-    if letter == "C":
-        name = ("Clay Bend", "माटो गाउँ")
+    from .demo_routes import VILLAGES
+    name = VILLAGES[letter]
     execute(
         "INSERT INTO community_profiles VALUES(?,?,?)",
         community["id"],
@@ -155,7 +154,7 @@ def demo_catalog(cid, letter):
             "duration": 0 if product else 60,
             "capacity": 1 if product else 8,
             "notice": 2,
-            "point": "Demo community desk",
+            "point": name[0] + " Hall",
             "instructions": "Show up during the pickup window.",
         }
         rec = save(provider, validate(data), "demo")
@@ -259,20 +258,19 @@ def register_commands(app):
                 raise click.ClickException(
                     "Requires an empty demo environment except for the administrator"
                 )
-            from .demo_routes import seed_points
+            from .demo_routes import VILLAGES, seed_points
 
             for letter in ("A", "B", "C"):
                 cid = execute(
                     "INSERT INTO communities(public_id,name_en,name_ne,district) VALUES(?,?,?,?)",
                     uid(),
-                    "Demo " + letter,
-                    "नमुना " + letter,
+                    *VILLAGES[letter],
                     "Kanchanpur",
                 ).lastrowid
                 for role in ("coordinator", "provider", "traveller"):
                     address = f"{role}-{letter.lower()}@example.invalid"
                     pwd = secrets.token_urlsafe(18)
-                    name = f"Demo {role} {letter}"
+                    name = f"{VILLAGES[letter][0]} {role.title()}"
                     user = execute(
                         "INSERT INTO users(public_id,email,display_name,password_hash) VALUES(?,?,?,?)",
                         uid(),
@@ -305,7 +303,7 @@ def register_commands(app):
                     VALUES(?,?,?,'assisted','verified','granted','demo')""",
                     uid(),
                     cid,
-                    "Demo assisted " + letter,
+                    VILLAGES[letter][0] + " Artisan Circle",
                 )
                 demo_catalog(cid, letter)
                 seed_points(cid, letter)

@@ -23,7 +23,7 @@ def seed():
         # Tag the original demo basket as the marker. No price or stock changes.
         marker = one("""SELECT d.listing_id FROM listing_planning_details d JOIN listings l ON l.id=d.listing_id
            JOIN publication_permissions x ON x.id=l.id JOIN meeting_points m ON m.community_id=x.community_id
-           WHERE d.fixture IS NULL AND m.source_reference='fictional' AND m.name_en='Demo hall A'
+           WHERE d.fixture IS NULL AND m.source_reference='fictional' AND m.name_en IN ('Reed Valley Hall','Demo hall A')
            AND json_extract(l.content,'$.title')='Bamboo basket'
            AND EXISTS(SELECT 1 FROM listing_planning_details WHERE fixture='wildlife')""")
         if not marker or one(

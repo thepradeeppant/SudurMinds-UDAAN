@@ -106,7 +106,7 @@ def seed():
     with get_db():
         execute("BEGIN IMMEDIATE")
         p = one("""SELECT p.* FROM providers p JOIN meeting_points m ON m.community_id=p.community_id
-               WHERE m.source_reference='fictional' AND m.name_en='Demo hall A' AND p.participation_mode='self'""")
+               WHERE m.source_reference='fictional' AND m.name_en IN ('Reed Valley Hall','Demo hall A') AND p.participation_mode='self'""")
         if (
             not p
             or not one("SELECT 1 FROM places WHERE verification_status='demo'")
@@ -175,7 +175,7 @@ def seed():
                 }
                 if cat == "product":
                     offer.update(
-                        point="Demo hall A", instructions="Collect at the desk"
+                        point="Reed Valley Hall", instructions="Collect at the desk"
                     )
                 if cat == "meal":
                     offer.update(dietary="vegetarian")

@@ -15,7 +15,8 @@ export function Picture({item}){
       <img className="picture" loading="lazy" src={src} alt={photo[language]} onError={()=>setFailed(true)}/>
       <figcaption>
         {t('Illustration','नमुना तस्बिर')} · {photo[language]} · <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a>
-        {' · '}<a href={'https://creativecommons.org/licenses/by-sa/'+photo.version+'/'} target="_blank" rel="noreferrer">CC BY-SA {photo.version}</a>
+        {' · '}{photo.version==='CC0'?<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>:
+          <a href={'https://creativecommons.org/licenses/by-sa/'+photo.version+'/'} target="_blank" rel="noreferrer">CC BY-SA {photo.version}</a>}
       </figcaption>
     </figure>
   }

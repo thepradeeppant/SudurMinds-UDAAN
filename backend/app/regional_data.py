@@ -52,5 +52,8 @@ def visible_places():
             rec = publication.profile("community", row["community_id"])
             if publication.visible(rec):
                 p["community"] = rec["public_id"]
+                info = publication.data_for(rec)
+                p["community_en"] = info.get("title", "")
+                p["community_ne"] = info.get("alt_title", "")
         result.append(p)
     return result
