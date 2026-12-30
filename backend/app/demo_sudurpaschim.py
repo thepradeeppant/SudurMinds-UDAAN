@@ -22,13 +22,13 @@ CATALOGUE = [
         "Kitchen",
         "भान्सा",
         [
-            ("meal", "Sel roti and tea", "सेलरोटी र चिया", "person", 200, 480, 35),
+            ("meal", "Sel roti and tea", "सेलरोटी र चिया", "person", 80, 480, 35),
             (
                 "meal",
                 "Dal bhat and seasonal greens",
                 "दालभात र मौसमी साग",
                 "person",
-                350,
+                200,
                 750,
                 45,
             ),
@@ -38,21 +38,21 @@ CATALOGUE = [
         "Craft circle",
         "हस्तकला समूह",
         [
-            ("workshop", "Weaving session", "बुनाइ कक्षा", "person", 400, 630, 60),
-            ("product", "Handmade bag", "हस्तनिर्मित झोला", "piece", 500, 540, 0),
+            ("workshop", "Weaving session", "बुनाइ कक्षा", "person", 250, 630, 60),
+            ("product", "Handmade bag", "हस्तनिर्मित झोला", "piece", 250, 540, 0),
         ],
     ),
     (
         "Hosts",
         "आतिथ्य समूह",
         [
-            ("farm", "Kitchen garden visit", "करेसाबारी भ्रमण", "person", 250, 900, 45),
+            ("farm", "Kitchen garden visit", "करेसाबारी भ्रमण", "person", 100, 900, 45),
             (
                 "stay",
                 "Community homestay",
                 "सामुदायिक होमस्टे",
                 "room_night",
-                1200,
+                850,
                 1110,
                 720,
             ),
@@ -62,13 +62,13 @@ CATALOGUE = [
         "Walks",
         "भ्रमण समूह",
         [
-            ("guide", "Town walk", "बस्ती भ्रमण", "group", 800, 555, 60),
+            ("guide", "Town walk", "बस्ती भ्रमण", "group", 500, 555, 60),
             (
                 "culture",
                 "Evening storytelling",
                 "साँझको कथावाचन",
                 "group",
-                450,
+                300,
                 1020,
                 45,
             ),

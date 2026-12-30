@@ -16,11 +16,16 @@ export default function DayTimeline({data,day,update}){
     edit(null)
   }
   const close=()=>edit(null)
+  const today=data.plan.items.filter(item=>item.day===day)
   return <section className="day-line">
+    <div className="day-price">{t('Day','दिन')} {day} · {t('Activities & stays','गतिविधि र बास')}
+      <b>{money(today.reduce((sum,x)=>sum+x.cost,0))}</b>
+    </div>
     {data.plan.items.map((item,i)=>{
       if(item.day!==day)return null
       const name=local(item,language)
-      const amount=item.unit==='kg'||item.unit==='100g'?item.quantity+' g':item.quantity+' × '+t(...labels[item.unit])
+      const stop=data.stops?.[data.preferences.selected.indexOf(item.stop)]
+      const amount=item.unit==='kg'||item.unit==='100g'?item.quantity+' g':item.quantity+' × '+money(item.price)
       return <article key={i} className="event">
         <p className="movement">
           {item.travel>0&&<>{item.travel} {t('min drive','मिनेट सवारी')} · </>}
@@ -30,8 +35,8 @@ export default function DayTimeline({data,day,update}){
         <div className="event-body">
           <span className="event-time">{clock(item.start)} – {time(item.end)}</span>
           <div className="line-title"><h3 lang={name.lang}>{name.title}</h3><strong>{money(item.cost)}</strong></div>
-          <p>{item.community} · {t(...names[item.beneficiary])}</p>
-          <p>{amount} · {money(item.price)} / {t(...labels[item.unit])}</p>
+          <p>{stop?local(stop,language).title:item.community} · {t(...names[item.beneficiary])}</p>
+          <p>{amount}{['kg','100g'].includes(item.unit)&&' · '+money(item.price)} / {t(...labels[item.unit])}</p>
           {item.category==='stay'&&<p>{t('Includes 30 min for checkout','चेकआउटका लागि ३० मिनेटसहित')}</p>}
           {item.excludes&&<p>{t('Excludes','बाहेक')} · {item.excludes}</p>}
           <PlanConflicts issues={item.issues}/>

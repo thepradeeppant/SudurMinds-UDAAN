@@ -4,7 +4,7 @@ import {local,dateTime,money} from '../services/marketplace'
 import {Picture} from './ListingCard'
 import {duration,pointId} from '../services/journey'
 
-export default function StopCard({item,focus,highlight,selected,update,max,scope}){
+export default function StopCard({number,item,focus,highlight,selected,update,max,scope}){
   const {language,t}=useAccount()
   const id=pointId(item),index=selected.indexOf(id)
   const community=local(item.community,language)
@@ -24,7 +24,7 @@ export default function StopCard({item,focus,highlight,selected,update,max,scope
   return <article id={'stop-'+id} className={'stop-card '+(highlight===id?'highlight':'')}>
     {(item.community.image||item.community.illustration)&&<Picture item={item.community}/>}
     <div className="flex justify-between items-start gap-2 flex-wrap">
-      <h3><button type="button" aria-pressed={highlight===id} onClick={()=>focus(id)} lang={community.lang}>{index>=0&&(index+1)+'. '}{community.title}</button></h3>
+      <h3><span className="place-number" aria-hidden="true">{number}</span><button type="button" aria-pressed={highlight===id} onClick={()=>focus(id)} lang={community.lang}>{index>=0&&(index+1)+'. '}{community.title}</button></h3>
       <strong className="extra">+{duration(item.individual,t)}</strong>
     </div>
     {item.community.illustration&&<p className="stop-intro" lang={community.lang}>{community.description}</p>}

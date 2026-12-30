@@ -20,8 +20,9 @@ export default function Security(){
     <Action path="/auth/password" label={t('Change password','पासवर्ड बदल्नुहोस्')} done={r=>set(r.codes)} refresh>
       <Password current/><Password/>
     </Action>
-    <details><summary>{t('Replace recovery codes','पुनः प्राप्ति कोड बदल्नुहोस्')}</summary>
-      <Action path="/auth/recovery-codes" label={t('Replace codes','कोड बदल्नुहोस्')} done={r=>set(r.codes)}><Password current/></Action>
+    <details><summary>{t('Get recovery codes','पुनः प्राप्ति कोड लिनुहोस्')}</summary>
+      <p>{t('Save these codes to reset a forgotten password. Generating a new set invalidates your previous codes.','पासवर्ड बिर्सिएमा प्रयोग गर्न कोड सुरक्षित राख्नुहोस्। नयाँ कोड बनाएपछि पुराना कोड चल्दैनन्।')}</p>
+      <Action path="/auth/recovery-codes" label={t('Generate codes','कोड बनाउनुहोस्')} done={r=>set(r.codes)}><Password current/></Action>
     </details>
     {!user.is_admin && <details><summary>{t('Close account','खाता बन्द गर्नुहोस्')}</summary>
       <p>{t('This ends all sessions and revokes your memberships.','सबै सत्र र सदस्यता समाप्त हुनेछन्।')}</p>

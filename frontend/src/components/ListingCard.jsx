@@ -1,10 +1,11 @@
 import {Link} from 'react-router'
-import {useState} from 'react'
+import {useId,useState} from 'react'
 import {useAccount} from '../services/auth'
 import {categories,local,money,details,access,answer} from '../services/marketplace'
 
 export function Picture({item}){
   const {language,t}=useAccount()
+  const creditId=useId()
   const [failed,setFailed]=useState(false)
   if(item.image&&!failed)return <img className="picture" src={(import.meta.env.VITE_API_BASE_URL||'/api')+'/public/media/'+item.image} alt={item.image_alt} onError={()=>setFailed(true)} />
   const photo=item.illustration
@@ -12,12 +13,20 @@ export function Picture({item}){
     const src=['ghodaghodi','dodhara'].includes(photo.key)?'/'+photo.key+'.jpg':
       (import.meta.env.VITE_API_BASE_URL||'/api')+'/demo/photos/'+photo.key
     return <figure className="example-photo">
-      <img className="picture" loading="lazy" src={src} alt={photo[language]} onError={()=>setFailed(true)}/>
-      <figcaption>
+      <img className="picture" loading="lazy" src={src} alt={t('Illustration','नमुना तस्बिर')+' · '+photo[language]} onError={()=>setFailed(true)}/>
+      {photo.source&&<>
+      <button type="button" className="photo-info" aria-label={t('Photo source','तस्बिरको स्रोत')+' · '+photo[language]} popoverTarget={creditId}>
+        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/>
+        </svg>
+      </button>
+      <figcaption id={creditId} popover="auto">
+        <button className="credit-close" type="button" popoverTarget={creditId} popoverTargetAction="hide" aria-label={t('Close','बन्द गर्नुहोस्')}>×</button>
         {t('Illustration','नमुना तस्बिर')} · {photo[language]} · <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a>
         {' · '}{photo.version==='CC0'?<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>:
           <a href={'https://creativecommons.org/licenses/by-sa/'+photo.version+'/'} target="_blank" rel="noreferrer">CC BY-SA {photo.version}</a>}
       </figcaption>
+      </>}
     </figure>
   }
   return <div className={'picture drawing '+(item.category||'village')} aria-hidden="true">

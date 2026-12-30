@@ -28,7 +28,7 @@ export default function Communities(){
   return <main className="frame market">
     <p className="eyebrow">{t('Sudurpashchim','सुदूरपश्चिम')}</p>
     <h1>{t('Communities','समुदायहरू')}</h1>
-    {data?.demo&&<p>{t('Explore the region with fictional host groups, activities and prices.','यहाँका आयोजक समूह, गतिविधि र मूल्य अभ्यासका लागि काल्पनिक हुन्।')}</p>}
+    {data?.demo&&<p>{t('Sample communities and activities. Images are illustrative.','समुदाय र गतिविधि काल्पनिक हुन्। तस्बिरहरू उदाहरणका लागि हुन्।')}</p>}
     <Status data={data}/>
     {records.length>0&&<section className="filters community-filters" role="search" aria-label={t('Find communities','समुदाय खोज्नुहोस्')}>
       <label>{t('Place, food or craft','ठाउँ, परिकार वा हस्तकला')}

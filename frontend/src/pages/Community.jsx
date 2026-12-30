@@ -16,12 +16,13 @@ export default function Community(){
   const copy=local(item,language)
   return <main className="frame market">
     <Link className="text-link" to="/communities">← {t('Communities','समुदायहरू')}</Link>
-    <div className="feature"><div>
+    <div className="community-intro">
+      <Picture item={item}/>
       {item.demo&&<p className="eyebrow">{t('Fictional hosts and offers','काल्पनिक आयोजक र सेवा')}</p>}
       <h1 lang={copy.lang}>{copy.title}</h1>
       <Description item={item}/>
       <Link className="secondary" to={'/requests/new?community='+id}>{t('Group request','समूह अनुरोध')}</Link>
-    </div><Picture item={item}/></div>
+    </div>
     {item.guide?.length>0&&<section className="local-notes">
       <h2>{t('Around the district','जिल्लाको चिनारी')}</h2>
       <p>{t('Regional background only. These places and activities are separate from the offers below.','जिल्लाबारे जानकारी मात्र। तलका सेवामा यहाँका सबै भ्रमण र गतिविधि समेटिएका छैनन्।')}</p>

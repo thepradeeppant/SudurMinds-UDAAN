@@ -18,7 +18,7 @@
 .rq .rq-note {background:#f6efe2;border-left:4px solid #c86332;color:#523f2b;padding:.9rem 1rem;margin-block:1rem;font-size:.94rem}
 .rq-total {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;background:#143f34;color:white;border-radius:.75rem;padding:1rem 1.2rem;margin:.75rem 0}
 .rq-total strong {font-size:1.35rem}
-.rq-state,.rq-badge {display:inline-block;background:#e1eee3;color:#174532;padding:.32rem .72rem;border-radius:1rem;font-size:.85rem;font-weight:700}
+.rq-state,.rq-badge {display:inline-block;background:#e1eee3;color:#174532;padding:.32rem .72rem;border-radius:4px;font-size:.82rem;font-weight:700}
 .rq-state.quoted,.rq-state.revision_requested,.rq-state.expired {background:#fce7d6;color:#81330f}
 .rq-state.cancelled,.rq-state.declined {background:#edeae6;color:#504940}
 .rq-badge {margin-left:.35rem;background:#8b3e18;color:white}

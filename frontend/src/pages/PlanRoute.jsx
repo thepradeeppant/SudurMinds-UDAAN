@@ -7,7 +7,6 @@ import {requestJourney,reason} from '../services/discovery'
 import RouteForm from '../components/RouteForm'
 import DistrictExplorer from '../components/DistrictExplorer'
 import Corridor from '../components/Corridor'
-import LocationConsent from '../components/LocationConsent'
 import RouteResults from '../components/RouteResults'
 import {Status} from '../components/Forms'
 
@@ -30,16 +29,17 @@ function DirectoryPlanner({places,options}){
   const [practice,setPractice]=useState(()=>{const previous=restore(places,options.mode);return !!previous&&examples.some(p=>p.public_id===previous.origin)})
   if(!region.length)return <Planner places={places} options={options}/>
   return <>
-    {!!examples.length&&<div className="route-mode">
-     <button className="secondary" aria-pressed={!practice} onClick={()=>setPractice(false)}>{t('Regional roads','क्षेत्रीय सडक')}</button>
-     <button className="secondary" aria-pressed={practice} onClick={()=>setPractice(true)}>{t('Controlled example','अभ्यास उदाहरण')}</button>
-    </div>}
+    {!!examples.length&&<select className="route-mode" aria-label={t('Route data','मार्गको स्रोत')}
+      value={practice?'practice':'region'} onChange={event=>setPractice(event.target.value==='practice')}>
+      <option value="region">{t('Regional roads','क्षेत्रीय सडक')}</option>
+      <option value="practice">{t('Controlled example','अभ्यास उदाहरण')}</option>
+    </select>}
     <Planner key={String(practice)} places={practice?examples:region} options={options}/>
   </>
 }
 
 function Planner({places,options}){
-  const {t}=useAccount()
+  const {t,setDraft}=useAccount()
   const {mode,max_stops:max}=options
   const disabled=mode==='browse'||places.length<2
   const [saved]=useState(()=>disabled?null:restore(places,mode))
@@ -92,7 +92,8 @@ function Planner({places,options}){
   }
   function run(params,action){
     active.current?.abort()
-    reveal.current=action==='search'
+    setDraft(null)
+    reveal.current=action==='search'||params.selected.length>form.selected.length
     setRetry(null)
     setResult(null)
     setRequest({params,action})
@@ -100,14 +101,13 @@ function Planner({places,options}){
   return <>
     {regional&&<p className="demo-note">{mode==='demo'?t('Fictional services · Road estimates only. Not for navigation.','काल्पनिक सेवा · सडक समय अनुमान मात्र हो। नेभिगेसनका लागि होइन।'):t('Road preview only. No verified community stops.','सडक पूर्वावलोकन मात्र। प्रमाणित बिसौनी छैनन्।')}</p>}
     {!regional&&mode==='demo'&&<p className="demo-note">{t('Fictional demo · Locations and driving times are illustrative. Do not use for navigation.','काल्पनिक नमुना · स्थान र यात्रा समय उदाहरण हुन्। वास्तविक यात्रामा प्रयोग नगर्नुहोस्।')}</p>}
-    {disabled?<Corridor/>:<>
-      <LocationConsent places={places} disabled={!!request} onSuggest={origin=>change({origin})}/>
+    {disabled?<Corridor/>:
       <RouteForm {...{form,places,change,disabled}} preview={mode==='regional'} submit={()=>run(form,'search')} reset={()=>change(initial())} busy={!!request}/>
-    </>}
+    }
     {disabled&&<p role="status">{reason('disabled',t)}</p>}
     {regional&&<DistrictExplorer {...{places,change,form,run}}/>}
     {mode==='regional'&&<details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>}
-    {mode==='demo'&&<div className="flex flex-wrap items-center gap-4">
+    {mode==='demo'&&<div className="demo-links">
       <Link className="secondary" to="/itinerary">{t('Try the itinerary demo','यात्रा नमुना हेर्नुहोस्')} →</Link>
       <details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>
     </div>}

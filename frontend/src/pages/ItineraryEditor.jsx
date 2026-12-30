@@ -69,9 +69,9 @@ function Editor({initial}){
     {error&&<p role="alert">{error}</p>}
     <div className="trip-layout">
       <fieldset disabled={busy||expired} className="trip-days">
-        <div className="day-switch">
+        {p.days>1&&<div className="day-switch">
           {Array.from({length:p.days},(_,i)=><button key={i} aria-pressed={day===i+1} onClick={()=>show(i+1)}>{t('Day','दिन')} {i+1}</button>)}
-        </div>
+        </div>}
         <DayTimeline key={day} {...{data,day,update}}/>
         <button className="secondary" onClick={regenerate}>{t('Regenerate unlocked items','खुला सेवा फेरि मिलाउनुहोस्')}</button>
         {options&&<section className="empty">

@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useRef,useState} from 'react'
+import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react'
 import {useAccount} from '../services/auth'
 import {dateTime} from '../services/marketplace'
 import {duration,pointId,position} from '../services/journey'
@@ -13,7 +13,12 @@ export default function RouteResults({data,form,places,max,update}){
   const [highlight,setHighlight]=useState(null)
   const [map,setMap]=useState(false)
   const {limit,scope}=form
-  const pins=[form.origin,form.destination].map(id=>places.find(p=>p.public_id===id))
+  const {origin,destination}=form
+  const endpoints=useMemo(()=>{
+    const pair=[origin,destination].map(id=>places.find(p=>p.public_id===id))
+    return {pins:pair,points:pair.map(position),names:pair.map(p=>p['name_'+language])}
+  },[origin,destination,places,language])
+  const {pins,points,names}=endpoints
   const near=data.source==='osm-local'&&data.matches.find(m=>m.community.public_id===pins[0]?.community&&m.available)
   const navigate=useNavigate()
   const [example,build]=useState('')
@@ -36,7 +41,7 @@ export default function RouteResults({data,form,places,max,update}){
     setHighlight(id)
     setMap(!fromMap)
     requestAnimationFrame(()=>{
-      if(fromMap)document.getElementById('stop-'+id)?.querySelector('button')?.focus()
+      if(fromMap)document.getElementById('stop-'+id)?.querySelector('h3 button')?.focus()
       else if(window.matchMedia('(max-width: 840px)').matches)document.querySelector('.route-map')?.focus()
     })
   }
@@ -55,7 +60,10 @@ export default function RouteResults({data,form,places,max,update}){
      <p>{t('Fictional day trip for one · NPR 5,000 budget including NPR 1,000 for travel. No park visit or extra tax in this example.','एक जनाको नमुना यात्रा · रु ५,००० को बजेटमा यातायात रु १,०००। यस नमुनामा निकुञ्ज भ्रमण र थप कर छैन।')}</p>
      {example==='failed'&&<p role="alert">{t('Check your route and try again.','मार्ग जाँचेर फेरि प्रयास गर्नुहोस्।')}</p>}
     </div>}
-    {data.within&&data.selected.length>0&&<Link className="primary mt-3" to="/itinerary" onClick={()=>setDraft(null)}>{t('Create itinerary','यात्रा योजना बनाउनुहोस्')} →</Link>}
+    {data.within&&data.selected.length>0&&<Link className="primary mt-3" to="/itinerary" onClick={()=>setDraft({
+      preferences:preferences({...form,selected:data.selected}),
+      stops:data.selected.map(id=>data.matches.find(m=>pointId(m)===id).community)
+    })}>{t('Create itinerary','यात्रा योजना बनाउनुहोस्')} →</Link>}
     <div className="result-heading">
       <h2 aria-live="polite">{data.matches.length?t('Community stops','समुदायका बिसौनी')+' · '+data.matches.length:t('No matching stops','मिल्ने बिसौनी भेटिएन')}</h2>
       <p>{data.source==='osm-local'?t('Local OSM estimate','स्थानीय OSM अनुमान'):data.mode==='demo'?t('Controlled demo','नमुना समय'):'© openrouteservice · © OpenStreetMap contributors'} · {dateTime(data.estimated_at*1000,language)}</p>
@@ -70,10 +78,10 @@ export default function RouteResults({data,form,places,max,update}){
     </>}
     <div className={data.mode==='regional'?'show-map':'route-results '+(map||!data.matches.length?'show-map':'show-list')}>
       <div className="stop-list">
-        {data.matches.map(item=><StopCard key={pointId(item)} {...{item,focus,highlight,update,max,scope}} selected={data.selected}/>)}
+        {data.matches.map((item,i)=><StopCard number={i+1} key={pointId(item)} {...{item,focus,highlight,update,max,scope}} selected={data.selected}/>)}
       </div>
       <Suspense fallback={<p role="status">{t('Loading map…','नक्सा खुल्दै…')}</p>}>
-        <RouteMap data={data} points={pins.map(position)} names={pins.map(p=>p['name_'+language])} highlight={highlight} onPick={id=>focus(id,true)}/>
+        <RouteMap data={data} points={points} names={names} highlight={highlight} onPick={id=>focus(id,true)}/>
       </Suspense>
     </div>
   </>

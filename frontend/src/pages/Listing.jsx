@@ -14,6 +14,7 @@ export default function Listing(){
     <Link className="text-link" to={'/communities/'+item.community.public_id}>← {local(item.community,language).title}</Link>
     <div className="feature">
       <div>
+        <Picture item={item}/>
         <p className="eyebrow">{t(...categories[item.category])} {item.demo&&t(' · Fictional demo',' · काल्पनिक नमुना')}</p>
         <h1 lang={copy.lang}>{copy.title}</h1>
         <strong>{money(item,t)} · {local(item.provider,language).title}</strong>
@@ -21,7 +22,6 @@ export default function Listing(){
         <Description item={item}/>
       </div>
       <aside className="panel">
-        <Picture item={item}/>
         <h2>{item.available?t('Available','उपलब्ध'):item.quantity===0?t('Out of stock','मौज्दात छैन'):t('Unavailable','अनुपलब्ध')}</h2>
         {item.category==='product'?<>
           <p>{t('Stock','मौज्दात')} · {item.quantity} {item.measure==='g'?t('grams','ग्राम'):t('units','एकाइ')}</p>

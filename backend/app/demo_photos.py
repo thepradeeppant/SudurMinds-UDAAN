@@ -224,14 +224,74 @@ PHOTOS = {
     ),
 }
 
-MEAL_PICTURES = {dish[0][0]: dish[2] for dish in MEALS.values()}
-CRAFT_PICTURES = {
-    title[0]: photo for a, b, photo in CRAFTS.values() for title in (a, b)
+# Original catalogue illustrations for the fictional pilot. They do not document
+# actual providers, addresses or visitor experiences.
+SCENES = {
+    "baskets": ("Bamboo market baskets", "बाँसका टोकरी"),
+    "tray": ("Flat bamboo tray", "बाँसको नाङ्लो"),
+    "pouch": ("Woven pouch", "बुनिएको थैली"),
+    "tote": ("Cotton shopping bag", "कपडाको झोला"),
+    "journal": ("Handbound notebook", "हातले सिएको कापी"),
+    "cards": ("Pressed flower cards", "फूलका कार्ड"),
+    "pancakes": ("Banana pancakes with tea", "केराको प्यानकेक र चिया"),
+    "kheer": ("Rice kheer with pickle", "खिर र अचार"),
+    "cornbread": ("Maize roti and greens", "मकैको रोटी र साग"),
+    "room": ("Homestay bedroom", "घरबासको कोठा"),
+    "stories": ("Evening storytelling", "साँझको कथाकथन"),
+    "bazaar": ("Local produce market", "स्थानीय हाटबजार"),
+    "roti": ("Rice flatbread", "चामलको रोटी"),
+    "khariya": ("Taro leaf rolls with rice", "खरिया र भात"),
+    "dubka": ("Black gram dumplings and rice", "मासको डुब्का र भात"),
+    "guldu": ("Buckwheat dumplings and greens", "फापरको गुल्डु र साग"),
+    "chips": ("Banana snack box", "केराको खाजा"),
+    "dried": ("Dried apple slices", "सुकाएको स्याउ"),
+    "mat": ("Woven wool mat", "ऊनको चकटी"),
+    "cap": ("Knitted wool cap", "ऊनी टोपी"),
+    "bookmark": ("Woven bookmark", "बुनिएको पुस्तकचिनो"),
+    "sewing": ("Stitching a cloth bag", "कपडाको झोला सिलाउँदै"),
+    "knitting": ("Knitting wool", "ऊन बुनाइ"),
+    "garden": ("Kitchen garden", "करेसाबारी"),
+    "cup": ("Clay tea cup", "माटोको कप"),
+    "fruitbox": ("Seasonal fruit box", "मौसमी फलफूलको बाकस"),
+    "dinner": ("Evening meal", "बेलुकाको खाना"),
+    "picnic": ("Picnic lunch", "पिकनिक खाना"),
+    "hikers": ("Guided walk", "पथप्रदर्शकसँग पैदल यात्रा"),
+    "lane": ("Village lane", "गाउँको गल्ली"),
+    "paddy": ("Footpath through rice fields", "धानखेतको बाटो"),
+    "teashop": ("Roadside breakfast stall", "सडक छेउको खाजा पसल"),
+    "crafts": ("Local craft stalls", "स्थानीय हस्तकला पसल"),
+    "binding": ("Hand binding a notebook", "हातले कापी सिलाउँदै"),
+    "folding": ("Folding handmade paper", "हातेकागज पट्याउँदै"),
+    "courtyard": ("Hill homestay courtyard", "पहाडी घरबासको आँगन"),
 }
+
+MEAL_PICTURES = {dish[0][0]: dish[2] for dish in MEALS.values()}
+PRODUCTS = {
+    "tray": "tray", "basket": "baskets", "loom": "pouch", "bag": "tote",
+    "paper": "cards", "book": "journal", "fruit": "chips", "apple": "dried",
+    "wool": "mat", "knit": "cap", "allo": "bookmark",
+}
+WORKSHOPS = {
+    "knit": "knitting", "bag": "sewing", "paper": "folding",
+    "book": "binding", "fruit": "fruitbox",
+}
+CRAFT_PICTURES = {}
+for craft, (workshop, product, photo) in CRAFTS.items():
+    CRAFT_PICTURES[workshop[0]] = WORKSHOPS.get(craft, photo)
+    CRAFT_PICTURES[product[0]] = PRODUCTS[craft]
+CRAFT_PICTURES.update({
+    "Bamboo basket": "baskets", "Handmade bag": "tote",
+    "Handmade souvenir": "pouch", "Seasonal fruit box": "fruitbox",
+    "Clay cup": "cup", "Traditional art studio": "crafts",
+})
+MEAL_PICTURES.update({"Local dinner": "dinner", "Picnic lunch": "picnic"})
 CONTROLLED = {"Reed Valley": "basket", "Orchard Hill": "fruit", "Clay Bend": "pottery"}
 
 
 def credit(key):
+    if key in SCENES:
+        en, ne = SCENES[key]
+        return {"key": key, "en": en, "ne": ne}
     filename, author, version, en, ne = PHOTOS[key]
     return {
         "key": key,
@@ -265,7 +325,38 @@ def illustration(item):
     elif category == "meal":
         key = "breakfast" if "breakfast" in text or "sel roti" in text else "lunch"
     elif category == "stay":
-        key = "stay"
+        key = "courtyard" if key in {"fort", "doti", "achham", "bajhang", "mountains", "bajura", "lake", "darchula", "valley"} else "room"
+    elif category == "culture":
+        key = "stories"
+    elif category == "guide":
+        if "wildlife" in text:
+            key = "park"
+        elif "breakfast" in text or "kitchens" in text:
+            key = "teashop"
+        elif "craft" in text:
+            key = "crafts"
+        elif "fruit stalls" in text:
+            key = "fruitbox"
+        elif "paddy" in text or "field edges" in text:
+            key = "paddy"
+        elif "grain" in text:
+            key = "maize"
+        elif "weavers" in text:
+            key = "loom"
+        elif any(term in text for term in ("bazaar", "market", "stalls")):
+            key = "bazaar"
+        elif "bridge" in text:
+            key = "karnali"
+        elif "orchard" in text:
+            key = "banana"
+        elif any(term in text for term in ("garden", "farm", "field")):
+            key = "garden"
+        elif "river" in text:
+            key = "mountains"
+        elif "lanes" in text or "village" in text or "neighbourhood" in text:
+            key = "lane"
+        elif key not in {"achham", "doti"}:
+            key = "hikers"
     elif category == "farm":
         key = (
             "apple"
@@ -274,7 +365,7 @@ def illustration(item):
             if "banana" in text
             else "fruit"
             if "orchard" in text
-            else "farm"
+            else "garden"
         )
     elif category in ("workshop", "product"):
         if "clay" in text or "potter" in text:
@@ -285,6 +376,4 @@ def illustration(item):
             key = "basket"
         else:
             key = "weave"
-    elif "wildlife" in text:
-        key = "park"
     item["illustration"] = credit(key)

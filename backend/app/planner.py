@@ -253,6 +253,7 @@ class Planner:
             plan = pair[1]
             return (
                 len(plan["issues"]),
+                -plan["summary"]["communities"],
                 -plan["matches"],
                 -plan["scores"][p["mode"]],
                 ranking.identity(plan),
@@ -294,6 +295,7 @@ class Planner:
                         pool,
                         key=lambda pair: (
                             len(pair[1]["issues"]),
+                            -pair[1]["summary"]["communities"],
                             -pair[1]["scores"][mode],
                             ranking.identity(pair[1]),
                         ),
@@ -304,11 +306,22 @@ class Planner:
                         ranking.identity(plan): (rows, plan) for rows, plan in keep
                     }.values()
                 )
-        plans = ranking.compare([x for _, x in pool], p["mode"])
+        # Prefer a visit at every selected stop before comparing styles.
+        # Never relax a schedule, capacity or budget constraint to do this.
+        feasible = [plan for _, plan in pool if not plan["issues"]]
+        covered = max((plan["summary"]["communities"] for plan in feasible), default=0)
+        plans = ranking.compare(
+            [plan for plan in feasible if plan["summary"]["communities"] == covered],
+            p["mode"],
+        )
         partial = None
         if not plans:
             partial = min(pool, key=lambda pair: (not pair[0], *preference(pair)))[1]
-            reasons.update(partial["issues"])
+            if partial["issues"] == ["costs"]:
+                # Rejected combinations are irrelevant to this usable estimate.
+                reasons = {"costs"}
+            else:
+                reasons.update(partial["issues"])
             if not candidates:
                 reasons.add("closed")
         return {

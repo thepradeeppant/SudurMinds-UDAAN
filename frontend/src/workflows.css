@@ -6,9 +6,9 @@
 .wf-card,.wf-rules {margin-block:1rem;border:1px solid #c5d7cd;background:#fffefa;border-radius:1rem;padding:clamp(.85rem,3vw,1.45rem);min-width:0}
 .wf-card.urgent {border-inline-start:5px solid #ba4f26}
 .wf-card h2 {margin:.45rem 0}
-.wf-card h2 a {font-size:1.25rem}
+.wf-card h2 a {font-size:1.13rem}
 .wf-card p,.wf-rules p {margin:.35rem 0}
-.wf-status {display:inline-block;border-radius:1.2rem;padding:.28rem .8rem;color:#124a3d;background:#dceee4;font-weight:650;font-size:.88rem}
+.wf-status {display:inline-block;border-radius:4px;padding:.25rem .55rem;color:#124a3d;background:#dceee4;font-weight:650;font-size:.88rem}
 .wf-status:is(.shortage,.reallocate,.disputed,.offered,.verification,.consent,.suspended,.reconfirm) {background:#ffead6;color:#803815}
 .wf-status.ended {background:#e8e8e3;color:#414d49}
 .wf-total {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem;margin-block:1.25rem;padding:1.4rem;background:#133e34;border-radius:1rem;color:white}

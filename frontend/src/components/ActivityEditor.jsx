@@ -5,7 +5,13 @@ import {minute,money} from '../services/planner'
 
 export default function ActivityEditor({data,item,day,apply,cancel}){
   const {t,language}=useAccount()
-  const offers=data.offers
+  const groups=data.preferences.selected.map((stop,i)=>({
+    stop,
+    name:data.stops?.[i]?local(data.stops[i],language).title:data.offers.find(o=>o.stop===stop)?.community,
+    offers:data.offers.filter(o=>o.stop===stop)
+  })).filter(group=>group.offers.length)
+  const [stop,setStop]=useState(item?.stop||groups[0]?.stop)
+  const offers=groups.find(group=>group.stop===stop)?.offers||[]
   const [id,select]=useState(item?.id||offers[0]?.id)
   const offer=offers.find(x=>x.id===id)
   const [when,move]=useState(day)
@@ -17,8 +23,17 @@ export default function ActivityEditor({data,item,day,apply,cancel}){
     e.preventDefault()
     apply({id,day:when,start:start??first.start,quantity:q??offer.default,locked:false})
   }}>
+    {groups.length>1&&<label>{t('Community','समुदाय')}<select value={stop} onChange={e=>{
+      const group=groups.find(g=>g.stop===e.target.value)
+      setStop(group.stop)
+      select(group.offers[0].id)
+      setStart(null)
+      setQ(null)
+    }}>
+      {groups.map(group=><option key={group.stop} value={group.stop}>{group.name}</option>)}
+    </select></label>}
     <label>{t('Offering','सेवा')}<select value={id} onChange={e=>{select(e.target.value);setStart(null);setQ(null)}}>
-      {offers.map(o=><option key={o.id} value={o.id}>{local(o,language).title} · {o.community} · {money(o.price)}</option>)}
+      {offers.map(o=><option key={o.id} value={o.id}>{local(o,language).title} · {money(o.price)} / {t(...labels[o.unit])}</option>)}
     </select></label>
     <div className="pref-grid">
       <label>{t('Day','दिन')}<select value={when} onChange={e=>{move(+e.target.value);setStart(null)}}>

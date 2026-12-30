@@ -8,9 +8,11 @@ We want to help travellers find nearby communities, see what people make or grow
 
 ## Try a route in Sudurpashchim
 
-Open [Plan a route](http://127.0.0.1:5173/plan) after starting the app. Pick **Dhangadhi → Ghodaghodi Lake** under **Suggested drives** and choose **Preview drive**. Try Martadi to Kolti next, or search in English or नेपाली. The directory covers 122 mapped places across all nine districts, including 45 featured places and 18 suggested drives.
+Open [Plan a route](http://127.0.0.1:5173/plan) and type a place or district in **From** and **To** in English or नेपाली. Choose a suggestion with a tap or the arrow keys and Enter. Or preview **Dhangadhi → Ghodaghodi Lake** under **Suggested drives**. Numbered pins on the local street map match the community cards. Stops are approximate and prices are examples. The directory covers 122 mapped places across all nine districts, including 45 featured places and 18 suggested drives.
 
 Development shows a road preview without partner records. The optional demo adds fictional hosts and lets you **Build a sample day**. Distances and driving times come from a local road model. Routes end at nearby road points, sometimes hundreds of metres from a landmark. Traffic, closures, turn restrictions, terrain and access to entrances need local checks. Please don't use the preview for navigation.
+
+In demo mode, choose **Add stop** for Chaumala and Masuriya, then **Create itinerary**. Check the order, set a group or per-person budget and enter extra costs for the whole trip. Use **Fill blanks with demo costs** for a quick example. A blank charge stays unknown. Compare the stops, open a plan and remove an activity to see the day and trip totals change.
 
 ## What you can try
 
@@ -32,6 +34,32 @@ After delivery, the team can record a payment and check how much each provider r
 flowchart LR
     A[React + Tailwind CSS] <--> B[Flask] <--> C[(SQLite)]
 ```
+
+## Run the tests
+
+After the local setup below, activate the root virtual environment with `.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on Linux. Run from the repository root. Keep the browser test ports 5011 and 5174 free.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+python -m pytest -q backend/tests
+cd frontend
+npx playwright install chromium
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+The suites use disposable fixtures. No partner data, demo sign-in or live payment service is needed.
+
+| Journey | Where to check |
+| --- | --- |
+| Route search, community selection and maps | [Regional browser test](frontend/tests/regional.spec.js) |
+| Pricing, itinerary edits and saved plans | [Planner tests](backend/tests/test_planner.py) · [Itinerary browser test](frontend/tests/itinerary.spec.js) |
+| Individual booking and 20-bag reassignment through settlement | [End-to-end API tests](backend/tests/test_release.py) |
+| Privacy and financial reporting | [Report access](backend/tests/test_report_privacy.py) · [Reconciliation](backend/tests/test_reconciliation.py) |
+
+The [pilot brief](docs/pilot-brief.md) describes the roles, data flows and limits of the demonstration.
 
 ## Run it locally
 
@@ -69,7 +97,7 @@ To check recovery, stop Flask while the page is open. Wait for the connection er
 
 ## Local accounts
 
-Create a traveller account with an email or phone and a password of at least eight characters. Save your recovery codes privately. The local pilot sends no email or SMS and leaves contact details unverified.
+Create a traveller account with an email or phone and a password of at least eight characters. After signup, open **Account → Security → Get recovery codes** and save the codes privately. The local pilot sends no email or SMS and leaves contact details unverified.
 
 ## Try the local demo
 
@@ -171,7 +199,7 @@ The Flask commands `db-status`, `db-backup` and `cleanup-expired` check the migr
 
 ## Sources and licence
 
-The separate demo uses locally stored [Wikimedia Commons photographs](backend/demo_media/). Each caption links to its source, photographer and licence or public domain dedication. The [credit list](backend/app/demo_photos.py) records the original filenames, CC BY-SA versions and CC0 dedication. Illustrations may show the same activity or crop in a different district or country.
+The separate demo uses [local catalogue illustrations and Wikimedia Commons photographs](backend/demo_media/). Open the information icon on a Commons photo for the photographer, source and licence. The [credit list](backend/app/demo_photos.py) records the filenames and terms. Images illustrate activities and products and may show another location.
 
 The [MIT licence](LICENSE) covers project code. The [regional data](data/processed/sudurpashchim/) is derived from the [Geofabrik Nepal extract](https://download.geofabrik.de/asia/nepal.html) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The [source record](data/processed/sudurpashchim/attribution.json) describes our static speed assumptions, informed by the [OSRM car profile](https://github.com/Project-OSRM/osrm-backend/blob/master/profiles/car.lua). Regional background comes from the [Nepal Tourism Board](https://ntb.gov.np/en/sudurpaschim-province).
 

@@ -106,18 +106,9 @@ $RECYCLE.BIN/
 !/data/processed/sudurpashchim/places.json
 !/data/processed/sudurpashchim/routes.json
 
-# Local working notes and tests pending review
-/docs/  
-/backend/tests/
-/frontend/tests/
-/frontend/playwright.config.*
-__tests__/
-*.test.js
-*.test.jsx
-*.spec.js
-*.spec.jsx
-test_*.py
-*_test.py
+# Internal notes and release history. Tests and Playwright config are public.
+/docs/*
+!/docs/pilot-brief.md
 
 # Private research and sensitive files
 private/

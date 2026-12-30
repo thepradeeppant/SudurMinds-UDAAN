@@ -23,29 +23,24 @@ export default function DistrictExplorer({places,change,form,run}){
  const routes=trips.map(([a,b])=>[a,b].map(n=>places.find(p=>p.name_en===n))).filter(pair=>pair.every(Boolean))
  function choose(value){
    change(value)
-   document.querySelector('.journey-form select')?.focus()
+   const field=document.querySelector('.journey-form input[data-field='+Object.keys(value)[0]+']')
+   field?.focus()
  }
  return <section className="area-guide" aria-label={t('District guide','जिल्ला परिचय')}>
- <div className="area-banner">
- <div>
- <p className="eyebrow">{t('9 districts','९ जिल्ला')} · {places.length} {t('places','स्थान')}</p>
- <h2>{t('Try a suggested route','सुझाव गरिएका मार्ग हेर्नुहोस्')}</h2>
- <p>{t('Pick a journey or search for a town, lake or landmark. Routes end at nearby mapped road points.','यात्रा छान्नुहोस् वा बजार, ताल वा दर्शनीय स्थल खोज्नुहोस्। मार्ग नजिकको सडक बिन्दुमा टुङ्गिन्छ।')}</p>
+ <details className="drive-picker">
+ <summary>{t('Suggested drives','सुझाव गरिएका यात्रा')}<span>{routes.length} {t('routes','मार्ग')}</span></summary>
  {!!routes.length&&<div className="area-preset">
  <label>{t('Suggested drives','सुझाव गरिएका यात्रा')}<select value={picked} onChange={e=>pick(e.target.value)}>
  {routes.map((pair,i)=><option key={i} value={i}>{pair.map(p=>p['name_'+language]).join(' → ')}</option>)}
  </select></label>
- <button type="button" className="primary" onClick={()=>{
+ <button type="button" className="secondary" onClick={()=>{
    const [a,b]=routes[Number(picked)]||routes[0]
    const patch={origin:a.public_id,destination:b.public_id,selected:[]}
    change(patch)
    run({...form,...patch},'search')
  }}>{t('Preview drive','यात्रा हेर्नुहोस्')} →</button></div>}
- </div>
- <figure><img width="960" height="640" src="/ghodaghodi.jpg" alt={t('Ghodaghodi Lake in Kailali','कैलालीको घोडाघोडी ताल')}/>
- <figcaption><a href="https://commons.wikimedia.org/wiki/File:Ghoda_ghodi_lake,_Kailali.JPG">Ghodaghodi · Gagan Raj Rai</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure>
- </div>
- <details><summary>{t('Explore all districts','सबै जिल्ला हेर्नुहोस्')} · {places.filter(p=>p.featured).length} {t('highlights','मुख्य स्थान')}</summary>
+ </details>
+ <details className="place-picker"><summary>{t('Explore all districts','सबै जिल्ला हेर्नुहोस्')}<span>{t('9 districts','९ जिल्ला')} · {places.length} {t('places','स्थान')}</span></summary>
  <div className="area-filters">
  <label>{t('Find a place','स्थान खोज्नुहोस्')}<input type="search" value={query} placeholder="Dhangadhi, साँफेबगर…" onChange={e=>{set(e.target.value);show(6)}}/></label>
  <label>{t('District','जिल्ला')}<select value={district} onChange={e=>{select(e.target.value);show(6)}}>

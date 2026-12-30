@@ -21,7 +21,7 @@ export default function Explore(){
   const page=Number(params.get('page')||1)
   const go=n=>set({...Object.fromEntries(params),page:n})
   return <main className="frame market">
-    <p className="eyebrow">{t('Sudurpashchim','सुदूरपश्चिम')} {data?.demo&&t(' · Fictional demo',' · काल्पनिक नमुना')}</p>
+    <p className="eyebrow">{t('Sudurpashchim','सुदूरपश्चिम')} {data?.demo&&t(' · Fictional demo · Illustrative images',' · काल्पनिक नमुना · उदाहरण तस्बिर')}</p>
     <div className="market-heading">
       <h1>{t('Explore local offerings','स्थानीय सेवा र उत्पादन')}</h1>
       {data?.demo&&<Link className="text-link" to="/plan">{t('Find stops along your route','मार्गका बिसौनी खोज्नुहोस्')} →</Link>}

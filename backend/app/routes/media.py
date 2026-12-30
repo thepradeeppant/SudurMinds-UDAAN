@@ -12,9 +12,9 @@ def demo_photo(key):
     if current_app.config["APP_ENV"] not in ("demo", "testing"):
         abort(404)
     from ..config import BACKEND
-    from ..demo_photos import PHOTOS
+    from ..demo_photos import PHOTOS, SCENES
 
-    if key not in PHOTOS or key in {"dodhara", "ghodaghodi"}:
+    if (key not in PHOTOS and key not in SCENES) or key in {"dodhara", "ghodaghodi"}:
         abort(404)
     return send_from_directory(BACKEND / "demo_media", key + ".jpg")
 

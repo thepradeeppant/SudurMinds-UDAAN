@@ -21,7 +21,7 @@ HOSTS = {
         ("mohana", "tharu"),
         ("sel", "dhikri"),
         "loom",
-        "ghodaghodi",
+        "bazaar",
         ("Morning bazaar", "बिहानी बजार"),
         (
             "Browse the morning market and try dhikri with seasonal greens.",
@@ -33,7 +33,7 @@ HOSTS = {
         ("mohana", "lake"),
         ("anadi", "dal"),
         "basket",
-        "karnali",
+        "garden",
         ("Garden lanes", "बगैँचाका गल्ली"),
         (
             "Meet a vegetable grower and collect a handwoven basket on the way out.",
@@ -57,7 +57,7 @@ HOSTS = {
         ("lake", "tharu"),
         ("anadi", "taro"),
         "loom",
-        "lunch",
+        "khariya",
         ("Vegetable gardens", "तरकारी बारी"),
         (
             "Compare rice varieties in the kitchen and visit the vegetable beds.",
@@ -105,7 +105,7 @@ HOSTS = {
         ("mohana", "tharu"),
         ("sel", "taro"),
         "basket",
-        "farm",
+        "garden",
         ("Foothill paths", "फेदीका बाटा"),
         (
             "Walk among small gardens and try wrapping a bamboo handle.",
@@ -153,7 +153,7 @@ HOSTS = {
         ("park", "bridge"),
         ("sel", "dal"),
         "bag",
-        "farm",
+        "bazaar",
         ("Produce stalls", "तरकारी बजार"),
         (
             "Join a market walk and pick up a cloth bag sewn by a local maker.",
@@ -177,7 +177,7 @@ HOSTS = {
         ("rice", "fort"),
         ("rice", "dal"),
         "basket",
-        "dadeldhura",
+        "kheer",
         ("Hillside gardens", "पाखाका बारी"),
         (
             "Break the drive for rice pudding and a walk among hillside gardens.",
@@ -201,7 +201,7 @@ HOSTS = {
         ("rice", "ugra"),
         ("rice", "dubka"),
         "bag",
-        "dadeldhura",
+        "kheer",
         ("Roadside kitchens", "सडकछेउका भान्सा"),
         (
             "Try sweet rice pudding with radish pickle on a slow morning stop.",
@@ -213,7 +213,7 @@ HOSTS = {
         ("tripura", "paper"),
         ("batuk", "corn"),
         "book",
-        "flatlands",
+        "journal",
         ("Bazaar steps", "बजारका सिँढी"),
         (
             "Climb the bazaar steps and learn to stitch handmade paper into a notebook.",
@@ -297,7 +297,7 @@ HOSTS = {
         ("wool", "cham"),
         ("batuk", "dubka"),
         "knit",
-        "wool",
+        "knitting",
         ("Village paths", "गाउँका बाटा"),
         (
             "Wind wool into a ball and learn a few stitches from a knitter.",
@@ -345,7 +345,7 @@ HOSTS = {
         ("seti", "grains"),
         ("sel", "dubka"),
         "basket",
-        "farm",
+        "garden",
         ("Kitchen gardens", "करेसाबारी"),
         (
             "See a kitchen garden, then try black gram dumplings with rice.",
@@ -369,7 +369,7 @@ HOSTS = {
         ("spring", "grains"),
         ("sel", "guldu"),
         "tray",
-        "valley",
+        "garden",
         ("Farm lanes", "खेतबारीका बाटा"),
         (
             "Walk the vegetable plots and ask how buckwheat is turned into guldu.",
@@ -381,7 +381,7 @@ HOSTS = {
         ("paper", "spring"),
         ("batuk", "dal"),
         "book",
-        "lokta",
+        "journal",
         ("Craft stalls", "शिल्प पसल"),
         (
             "Browse the stalls and bind a small journal with a paper cover.",
@@ -465,7 +465,7 @@ HOSTS = {
         ("apple", "grains"),
         ("batuk", "dal"),
         "basket",
-        "hills",
+        "baskets",
         ("Village gardens", "गाउँका बारी"),
         (
             "Walk the village gardens and weave a basket handle with a local maker.",
@@ -489,7 +489,7 @@ HOSTS = {
         ("paper", "apple"),
         ("batuk", "guldu"),
         "book",
-        "apple",
+        "lokta",
         ("Hill gardens", "लेकाली बारी"),
         (
             "Make a small field journal and ask about the apple harvest over lunch.",
@@ -508,7 +508,7 @@ MEALS = {
     "anadi": (
         ("Anadi rice roti", "अनदीको रोटी"),
         ("Soft flatbread made with Anadi rice.", "अनदीको चामलबाट बनेको नरम रोटी।"),
-        "farm",
+        "roti",
     ),
     "dhikri": (
         ("Dhikri and greens", "ढिक्री र साग"),
@@ -526,17 +526,17 @@ MEALS = {
     "taro": (
         ("Khariya with rice", "खरिया र भात"),
         ("Taro leaf rolls served with rice.", "पिँडालुको पातबाट बनेको परिकार र भात।"),
-        "farm",
+        "khariya",
     ),
     "banana": (
         ("Banana pancakes and tea", "केराको प्यानकेक र चिया"),
         ("Banana pancakes with a cup of tea.", "केराको प्यानकेकसँग एक कप चिया।"),
-        "banana",
+        "pancakes",
     ),
     "rice": (
         ("Rice kheer and radish pickle", "खिर र मुलाको अचार"),
         ("Warm rice pudding with a side of radish pickle.", "तातो खिरसँग मुलाको अचार।"),
-        "dadeldhura",
+        "kheer",
     ),
     "dubka": (
         ("Black gram dubka with rice", "मासको डुब्का र भात"),
@@ -544,12 +544,12 @@ MEALS = {
             "Black gram dumplings in gravy, served with rice.",
             "झोलमा पकाएको मासको डुब्का र भात।",
         ),
-        "lunch",
+        "dubka",
     ),
     "corn": (
         ("Maize roti and greens", "मकैको रोटी र साग"),
         ("Maize flatbread and seasonal greens.", "मकैको पिठोको रोटी र मौसमी साग।"),
-        "maize",
+        "cornbread",
     ),
     "batuk": (
         ("Batuk with chutney", "बटुक र चटनी"),
@@ -567,7 +567,7 @@ MEALS = {
     "guldu": (
         ("Buckwheat guldu and greens", "फापरको गुल्डु र साग"),
         ("Buckwheat dumplings with a side of greens.", "फापरबाट बनाएको गुल्डु र साग।"),
-        "farm",
+        "guldu",
     ),
 }
 
@@ -643,13 +643,31 @@ def desk(stop):
     return stop["name_en"] + " Community Hall", stop["name_ne"] + " सामुदायिक भवन"
 
 
+# Illustrative NPR rates for the regional demo, independent of the fixed
+# booking and accounting exercises. Craft pairs are per class and per item.
+MEAL_RATES = {
+    "sel": 80, "anadi": 90, "dhikri": 150, "dal": 200,
+    "taro": 170, "banana": 120, "rice": 120, "dubka": 180,
+    "corn": 120, "batuk": 90, "millet": 120, "guldu": 150,
+}
+CRAFT_RATES = {
+    "tray": (200, 220), "basket": (250, 350), "loom": (250, 180),
+    "bag": (220, 250), "paper": (150, 120), "book": (250, 220),
+    "fruit": (120, 100), "apple": (150, 180), "wool": (250, 400),
+    "knit": (200, 300), "allo": (220, 100),
+}
+
+
 def local_offer(row, stop):
     category, name, ne, unit, price, start, duration = row
     host = HOSTS[stop["name_en"]]
     if category == "meal":
-        name, ne = MEALS[host.meals[0 if start < 720 else 1]][0]
+        dish = host.meals[0 if start < 720 else 1]
+        name, ne = MEALS[dish][0]
+        price = MEAL_RATES[dish]
     elif category in ("workshop", "product"):
         name, ne = CRAFTS[host.craft][int(category == "product")]
+        price = CRAFT_RATES[host.craft][int(category == "product")]
     elif category == "guide":
         name, ne = host.walk[0] + " walk", host.walk[1] + " भ्रमण"
     elif category == "farm" and host.craft in ("fruit", "apple"):

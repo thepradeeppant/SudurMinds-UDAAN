@@ -1,25 +1,35 @@
+import LocationConsent from './LocationConsent'
 import {useAccount} from '../services/auth'
-import {districts} from '../services/districts'
+import PlaceSearch from './PlaceSearch'
 
 export default function RouteForm({form,places,change,submit,reset,busy,disabled,preview=false}){
-  const {t,language}=useAccount()
-  const place=(key,label)=><label>{label}<select required value={form[key]} onChange={e=>change({[key]:e.target.value})}>
-    <option value="">{t('Choose a public place','सार्वजनिक स्थान छान्नुहोस्')}</option>
-    {places.map(p=>{
-      const district=t(p.district,districts[p.district]||p.district)
-      const area=p.municipality==='Demo'||p.source_ref?district:p.municipality+', '+district
-      return <option key={p.public_id} value={p.public_id}>{p['name_'+language]} · {area}</option>
-    })}
-  </select></label>
+  const {t}=useAccount()
+  const place=(key,label)=><PlaceSearch name={key} label={label} places={places}
+    value={form[key]} choose={value=>change({[key]:value})}/>
   return <form className="journey-form" onSubmit={e=>{e.preventDefault();submit()}}>
     <fieldset disabled={disabled} className="journey-fields">
       {place('origin',t('From','देखि'))}
-      <button className="swap" type="button" onClick={()=>change({origin:form.destination,destination:form.origin})} aria-label={t('Swap places','स्थान साट्नुहोस्')}>⇄</button>
+      <button className="swap" type="button" disabled={!form.origin||!form.destination} onClick={()=>change({origin:form.destination,destination:form.origin})} aria-label={t('Swap places','स्थान साट्नुहोस्')}>⇄</button>
       {place('destination',t('To','सम्म'))}
       <label>{t('Departure · Nepal time','प्रस्थान · नेपाल समय')}<input required type="datetime-local" value={form.departure} onChange={e=>change({departure:e.target.value})}/></label>
-      <label>{t('Travel by','सवारी')}<select value={form.transport} onChange={e=>change({transport:e.target.value})}><option value="car">{t('Car','कार')}</option><option value="taxi">{t('Taxi','ट्याक्सी')}</option></select></label>
     </fieldset>
+    <div className="route-actions">
+      <LocationConsent places={places} disabled={busy} onSuggest={origin=>change({origin})}/>
+      <div className="route-submit">
+        <button type="button" onClick={reset} className="text-link">{t('Reset','हटाउनुहोस्')}</button>
+        <button className="primary" disabled={busy}>{busy?t('Searching…','खोज्दै…'):preview?t('Show route','मार्ग देखाउनुहोस्'):t('Find stops','बिसौनी खोज्नुहोस्')} →</button>
+      </div>
+    </div>
+    <details className="travel-options" onInvalidCapture={event=>{event.currentTarget.open=true}}>
+      <summary>
+        <strong>{t('Travel options','यात्राका विकल्प')}</strong>
+        <span>{form.transport==='car'?t('Car','कार'):t('Taxi','ट्याक्सी')}
+          {!preview&&<> · {form.limit} {form.scope==='trip'?t('min extra per trip','मिनेट थप प्रति यात्रा'):t('min extra per stop','मिनेट थप प्रति बिसौनी')}</>}
+          {!preview&&form.include_unavailable&&t(' · All stops',' · सबै बिसौनी')}
+        </span>
+      </summary>
     <fieldset disabled={disabled} className="route-budget">
+      <label>{t('Travel by','सवारी')}<select value={form.transport} onChange={e=>change({transport:e.target.value})}><option value="car">{t('Car','कार')}</option><option value="taxi">{t('Taxi','ट्याक्सी')}</option></select></label>
       {!preview&&<>
       <div><strong>{t('Maximum extra driving','अधिकतम अतिरिक्त यात्रा')}</strong>
         <div className="limit-row">{[10,20,30,45,60].map(n=><button type="button" key={n} aria-pressed={n===form.limit} onClick={()=>change({limit:n})}>{n}</button>)}
@@ -31,10 +41,7 @@ export default function RouteForm({form,places,change,submit,reset,busy,disabled
         <label><input type="checkbox" checked={form.include_unavailable} onChange={e=>change({include_unavailable:e.target.checked})}/> {t('Include unavailable stops','अनुपलब्ध स्थान पनि देखाउनुहोस्')}</label>
       </div>
       </>}
-      <div className="flex items-center gap-4 flex-wrap">
-        <button type="button" onClick={reset} className="text-link">{t('Reset','हटाउनुहोस्')}</button>
-        <button className="primary" disabled={busy}>{busy?t('Searching…','खोज्दै…'):preview?t('Show route','मार्ग देखाउनुहोस्'):t('Find stops','बिसौनी खोज्नुहोस्')} →</button>
-      </div>
     </fieldset>
+    </details>
   </form>
 }
