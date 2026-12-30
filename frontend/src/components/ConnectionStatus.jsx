@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { checkHealth } from '../services/api'
 
 export default function ConnectionStatus({ text }) {
@@ -42,7 +43,7 @@ export default function ConnectionStatus({ text }) {
         {retrying ? text.checking : text[state]}
         {state === 'offline' && !retrying && <span className="sr-only">. {text.error}</span>}
       </span>
-      {state === 'offline' && (
+      {state === 'offline' && createPortal(
         <div className="error-bar">
           <div className="frame flex flex-wrap items-center justify-between gap-x-3 py-2">
             <p>{text.error}</p>
@@ -50,7 +51,7 @@ export default function ConnectionStatus({ text }) {
               {text.retry}
             </button>
           </div>
-        </div>
+        </div>, document.getElementById('connection-alert')
       )}
     </div>
   )

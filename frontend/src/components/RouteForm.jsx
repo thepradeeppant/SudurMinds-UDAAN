@@ -1,10 +1,15 @@
 import {useAccount} from '../services/auth'
+import {districts} from '../services/districts'
 
 export default function RouteForm({form,places,change,submit,reset,busy,disabled,preview=false}){
   const {t,language}=useAccount()
   const place=(key,label)=><label>{label}<select required value={form[key]} onChange={e=>change({[key]:e.target.value})}>
     <option value="">{t('Choose a public place','सार्वजनिक स्थान छान्नुहोस्')}</option>
-    {places.map(p=><option key={p.public_id} value={p.public_id}>{p['name_'+language]} · {p.municipality==='Demo'||p.source_ref?p.district:p.municipality+', '+p.district}</option>)}
+    {places.map(p=>{
+      const district=t(p.district,districts[p.district]||p.district)
+      const area=p.municipality==='Demo'||p.source_ref?district:p.municipality+', '+district
+      return <option key={p.public_id} value={p.public_id}>{p['name_'+language]} · {area}</option>
+    })}
   </select></label>
   return <form className="journey-form" onSubmit={e=>{e.preventDefault();submit()}}>
     <fieldset disabled={disabled} className="journey-fields">

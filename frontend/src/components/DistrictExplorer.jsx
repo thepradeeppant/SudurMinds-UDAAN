@@ -29,7 +29,7 @@ export default function DistrictExplorer({places,change,form,run}){
  <div className="area-banner">
  <div>
  <p className="eyebrow">{t('9 districts','९ जिल्ला')} · {places.length} {t('places','स्थान')}</p>
- <h2>{t('Where will you stop?','कहाँ रोकिनुहुन्छ?')}</h2>
+ <h2>{t('Try a suggested route','सुझाव गरिएका मार्ग हेर्नुहोस्')}</h2>
  <p>{t('Pick a journey or search for a town, lake or landmark. Routes end at nearby mapped road points.','यात्रा छान्नुहोस् वा बजार, ताल वा दर्शनीय स्थल खोज्नुहोस्। मार्ग नजिकको सडक बिन्दुमा टुङ्गिन्छ।')}</p>
  {!!routes.length&&<div className="area-preset">
  <label>{t('Suggested drives','सुझाव गरिएका यात्रा')}<select value={picked} onChange={e=>pick(e.target.value)}>

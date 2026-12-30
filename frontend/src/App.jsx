@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { AccountContext, api } from './services/auth'
 import { translations } from './translations'
 import Header from './components/Header'
+import ConnectionStatus from './components/ConnectionStatus'
 import AccountLayout from './components/AccountLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { Entry } from './components/Forms'
@@ -63,6 +64,17 @@ const AssignmentDetails=lazy(()=>import('./pages/AssignmentDetails'))
 const Disputes=lazy(()=>import('./pages/Disputes'))
 const FeedbackModeration=lazy(()=>import('./pages/FeedbackModeration'))
 import './workflows.css'
+
+function Footer({ text, user, t }) {
+  const {pathname} = useLocation()
+  return <footer>
+    <div className="frame flex flex-wrap items-center gap-4">
+      <span className="mr-auto">{text.pilot}</span>
+      {!user && pathname === '/' && <Link className="text-link" to="/register">{t('Create account','खाता बनाउनुहोस्')}</Link>}
+      <ConnectionStatus text={text} />
+    </div>
+  </footer>
+}
 
 export default function App() {
   const [language,setLanguage]=useState('en')
@@ -175,9 +187,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate replace to="/"/>}/>
       </Routes></Suspense>
-      <footer>
-        <div className="frame flex items-center">{text.pilot}</div>
-      </footer>
+      <Footer text={text} user={user} t={t} />
     </div>
   </AccountContext.Provider></BrowserRouter>
 }

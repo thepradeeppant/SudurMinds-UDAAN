@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigationType } from 'react-router'
 import { useAccount } from '../services/auth'
-import ConnectionStatus from './ConnectionStatus'
 import NotificationBadge from './NotificationBadge'
 
 function Mark() {
@@ -17,30 +17,53 @@ function Mark() {
 
 export default function Header() {
   const {text, t, language, setLanguage, user} = useAccount()
-  return (<header>
-        <div className="frame top flex items-center justify-between gap-2">
-          <div className="brand flex items-center gap-2"><Mark />{text.name}</div>
-          <div className="controls flex items-center">
-            <ConnectionStatus text={text} />
-            <div role="group" aria-label={text.language} className="languages flex">
-              {['en', 'ne'].map(code => (
-                <button key={code} lang={code} type="button" aria-pressed={language === code}
-                  aria-label={code === 'en' ? 'EN (English)' : 'नेपाली'} onClick={() => setLanguage(code)}>
-                  {code === 'en' ? 'EN' : 'नेपाली'}
-                </button>
-              ))}
-            </div>
-            <Link className="header-link" to={user ? '/account' : '/login'}>
-              {user ? t('Account','खाता') : t('Sign in','लग इन')}
-            </Link>
-          </div>
-          <nav className="market-nav" aria-label={t('Discover','गन्तव्य')}>
-            <Link to="/">{t('Home','गृहपृष्ठ')}</Link>
-            <Link to="/plan">{text.plan}</Link>
-            <Link to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
-            <Link to="/communities">{t('Communities','समुदायहरू')}</Link>
-            {user&&<NotificationBadge/>}
-          </nav>
-        </div>
-      </header>)
+  const {pathname} = useLocation()
+  const navigation = useNavigationType()
+  const previousPath = useRef(pathname)
+  useLayoutEffect(() => {
+    if (navigation !== 'POP' && previousPath.current !== pathname) window.scrollTo(0, 0)
+    previousPath.current = pathname
+  }, [pathname, navigation])
+  const [open,setOpen] = useState(false)
+  const trigger = useRef(null)
+  const close = () => setOpen(false)
+  function escape(event) {
+    if (open && event.key === 'Escape') {
+      close()
+      trigger.current.focus()
+    }
+  }
+  return <header className="site-header" onKeyDown={escape}>
+    <div id="connection-alert" />
+    <div className="frame top">
+      <Link className="brand flex items-center gap-2" to="/" onClick={close}>
+        <Mark />{text.name}
+      </Link>
+      <div role="group" aria-label={text.language} className="languages">
+        {['en', 'ne'].map(code => (
+          <button key={code} lang={code} type="button" aria-pressed={language === code}
+            aria-label={code === 'en' ? 'EN (English)' : 'नेपाली'} onClick={() => setLanguage(code)}>
+            {code === 'en' ? 'EN' : 'नेपाली'}
+          </button>
+        ))}
+      </div>
+      <button className="menu-trigger" type="button" ref={trigger} aria-expanded={open}
+        aria-label={t('Menu','मेनु')} aria-controls="main-nav account-link" onClick={() => setOpen(!open)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d={open ? 'M5 5L19 19M5 19L19 5' : 'M3 5H21M3 12H21M3 19H21'}/>
+        </svg>
+      </button>
+      <nav id="main-nav" className="market-nav" aria-label={t('Discover','गन्तव्य')}
+        onClick={event => {if (event.target.closest('a')) close()}}>
+        <NavLink to="/plan" className={pathname === '/' ? 'menu-only' : undefined}>{text.plan}</NavLink>
+        <NavLink to="/explore">{t('Explore','खोज्नुहोस्')}</NavLink>
+        <NavLink to="/communities">{t('Communities','समुदायहरू')}</NavLink>
+        <NavLink to="/requests/new">{t('Group trips','समूह यात्रा')}</NavLink>
+        {user && <NotificationBadge/>}
+      </nav>
+      <Link id="account-link" className="header-link" to={user ? '/account' : '/login'} onClick={close}>
+        {user ? t('Account','खाता') : t('Sign in','लग इन')}
+      </Link>
+    </div>
+  </header>
 }

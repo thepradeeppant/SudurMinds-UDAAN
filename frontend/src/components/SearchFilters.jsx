@@ -15,13 +15,18 @@ export default function SearchFilters({params,apply,communities}){
     apply(Object.fromEntries([...new FormData(e.currentTarget)].filter(([,v])=>v.trim())))
   }}>
     <div className="find">
-      {field('q',t('Search experiences, hosts or places','अनुभव, प्रदायक वा ठाउँ खोज्नुहोस्'),{type:'search'})}
+      {field('q',t('Search experiences, hosts or places','अनुभव, प्रदायक वा ठाउँ खोज्नुहोस्'),{type:'search', placeholder:t('Try bamboo, lunch or a village name','बाँस, खाना वा गाउँको नाम')})}
       {select('community',t('Community','समुदाय'),communities.map(c=>({value:c.public_id,label:local(c,language).title})))}
       {select('category',t('Category','वर्ग'),options(categories,t))}
-      <button className="primary">{t('Search','खोज्नुहोस्')}</button>
+      <button className="primary">
+        <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        {t('Search','खोज्नुहोस्')}
+      </button>
     </div>
     <details open={['min','max','unit','date','group','access','language','available','sort'].some(k=>params.has(k))}>
-      <summary>{t('More filters and sorting','थप फिल्टर र क्रम')} ⌄</summary>
+      <summary>{t('More filters and sorting','थप फिल्टर र क्रम')}</summary>
       <div className="filter-grid">
         {field('date',t('Visit date','भ्रमण मिति'),{type:'date'})}
         {field('group',t('Group size','समूहको आकार'),{type:'number',min:1})}

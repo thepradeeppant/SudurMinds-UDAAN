@@ -1,0 +1,94 @@
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.panorama {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  background: url('/landscape.svg') right bottom / 100% 100% no-repeat;
+}
+.panorama::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 54% 50% at 8% 49%, #fcf9f0 50%, #fcf9f0eb 68%, transparent 97%);
+}
+.copy { padding-block: clamp(48px, 4.6vw, 92px) clamp(110px, 10vw, 220px); }
+.location {
+  color: #97411c;
+  font-size: clamp(.75rem, .98vw, 1rem);
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.copy h1 { font-size: clamp(3rem, 5.8vw, 6.6rem); margin: .35em 0 .5em; line-height: 1.03; }
+.copy em { color: #226754; }
+.stroke { width: 102%; position: absolute; top: 103%; left: 0; }
+.intro {
+  max-width: min(38vw, 24em);
+  color: #374f46;
+  font-size: clamp(1.05rem, 1.4vw, 1.5rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.copy .route-start { margin-top: 1.6rem; gap: 1.4rem; padding: .9rem 1.65rem; font-size: 1.06rem; }
+.interests {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  padding-block: clamp(1rem, 1.6vw, 1.6rem);
+}
+.interests a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: .55rem;
+  padding: .6rem .15rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(.875rem, 1.08vw, 1rem);
+  line-height: 1.35;
+  border-radius: 14px;
+}
+.interests a:hover, .interests a:focus-visible { background: #e7efe4; }
+@media (min-width: 761px) {
+  .interests .all-interests { display: none; }
+}
+[lang="ne"] .copy h1 { font-size: clamp(2.8rem,5.1vw,6rem); line-height: 1.32; }
+[lang="ne"] .location { font-size: 1rem; }
+[lang="ne"] .copy em { font-style: normal; }
+@media (prefers-reduced-motion:no-preference) {
+  .route-start svg, .interests svg { transition: transform .18s ease; }
+  .route-start:hover svg { transform: translateX(4px); }
+  .interests a:hover svg { transform: translateY(-3px); }
+}
+@media (max-width: 1000px) {
+  .panorama { background-size: 110% min(100%, 68vw); }
+  .panorama::before { background: radial-gradient(ellipse 64% 48% at 6% 48%, #fcf9f0 55%, transparent 98%); }
+  .copy { padding-block: 3rem 18vw; }
+  .intro { max-width: 44vw; }
+}
+@media (min-width: 761px) and (max-width: 1000px) and (orientation: portrait) {
+  .panorama { align-items:flex-start; background-size:126% min(100%,76vw); }
+  .panorama::before { background:radial-gradient(ellipse 67% 43% at 6% 37%, #fcf9f0 56%, transparent 98%); }
+  .copy { padding-block: 9vw 29vw; }
+  .copy h1 { font-size: 7vw; }
+}
+@media (max-width: 760px) {
+  .panorama { background-size: 150% 80vw; }
+  .panorama::before { display: none; }
+  .copy { padding-block: clamp(2rem, 7vw, 3.5rem) 78vw; }
+  .copy h1 { font-size: clamp(2.45rem, 11.85vw, 4.5rem); }
+  [lang="ne"] .copy h1 { font-size: 10vw; }
+  .intro { max-width: 29em; font-size: 1rem; text-wrap: balance; }
+  .copy .route-start { margin-top: 1.15rem; padding: .8rem 1.4rem; font-size: 1rem; }
+  .location { font-size: .71rem; }
+  .interests { grid-template-columns: repeat(4, minmax(0,1fr)); row-gap: .6rem; }
+  .interests a { justify-content: start; font-size: .83rem; }
+  .interests svg { width: 29px; height: 29px; }
+}

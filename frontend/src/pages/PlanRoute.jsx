@@ -30,7 +30,7 @@ function DirectoryPlanner({places,options}){
   const [practice,setPractice]=useState(()=>{const previous=restore(places,options.mode);return !!previous&&examples.some(p=>p.public_id===previous.origin)})
   if(!region.length)return <Planner places={places} options={options}/>
   return <>
-    {!!examples.length&&<div className="flex flex-wrap gap-2 mt-3">
+    {!!examples.length&&<div className="route-mode">
      <button className="secondary" aria-pressed={!practice} onClick={()=>setPractice(false)}>{t('Regional roads','क्षेत्रीय सडक')}</button>
      <button className="secondary" aria-pressed={practice} onClick={()=>setPractice(true)}>{t('Controlled example','अभ्यास उदाहरण')}</button>
     </div>}
@@ -50,6 +50,15 @@ function Planner({places,options}){
   const [request,setRequest]=useState(()=>saved?{params:saved,action:'recalculate'}:null)
   const [retry,setRetry]=useState(null)
   const active=useRef(null)
+  const response=useRef(null)
+  const reveal=useRef(false)
+  useEffect(()=>{
+    if(result && reveal.current){
+      reveal.current=false
+      response.current?.focus({preventScroll:true})
+      response.current?.scrollIntoView({block:'start'})
+    }
+  },[result])
   useEffect(()=>{
     if(!request)return
     const controller=new AbortController()
@@ -74,6 +83,7 @@ function Planner({places,options}){
   },[request,mode])
   function change(patch){
     active.current?.abort()
+    reveal.current=false
     setRequest(null)
     setRetry(null)
     setResult(null)
@@ -82,12 +92,12 @@ function Planner({places,options}){
   }
   function run(params,action){
     active.current?.abort()
+    reveal.current=action==='search'
     setRetry(null)
     setResult(null)
     setRequest({params,action})
   }
   return <>
-    {regional&&<DistrictExplorer {...{places,change,form,run}}/>}
     {regional&&<p className="demo-note">{mode==='demo'?t('Fictional services · Road estimates only. Not for navigation.','काल्पनिक सेवा · सडक समय अनुमान मात्र हो। नेभिगेसनका लागि होइन।'):t('Road preview only. No verified community stops.','सडक पूर्वावलोकन मात्र। प्रमाणित बिसौनी छैनन्।')}</p>}
     {!regional&&mode==='demo'&&<p className="demo-note">{t('Fictional demo · Locations and driving times are illustrative. Do not use for navigation.','काल्पनिक नमुना · स्थान र यात्रा समय उदाहरण हुन्। वास्तविक यात्रामा प्रयोग नगर्नुहोस्।')}</p>}
     {disabled?<Corridor/>:<>
@@ -95,16 +105,19 @@ function Planner({places,options}){
       <RouteForm {...{form,places,change,disabled}} preview={mode==='regional'} submit={()=>run(form,'search')} reset={()=>change(initial())} busy={!!request}/>
     </>}
     {disabled&&<p role="status">{reason('disabled',t)}</p>}
+    {regional&&<DistrictExplorer {...{places,change,form,run}}/>}
     {mode==='regional'&&<details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>}
     {mode==='demo'&&<div className="flex flex-wrap items-center gap-4">
       <Link className="secondary" to="/itinerary">{t('Try the itinerary demo','यात्रा नमुना हेर्नुहोस्')} →</Link>
       <details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>
     </div>}
-    {request&&<p role="status">{t('Checking routes and availability…','मार्ग र उपलब्धता जाँच्दै…')}</p>}
-    {retry&&<div role="alert">{reason(result.reason,t)} <button className="text-link" onClick={()=>run(retry.params,retry.action)}>{t('Retry','पुनः प्रयास')}</button></div>}
-    {(disabled||retry)&&<Browse/>}
-    {result?.matches&&<RouteResults data={result} form={form} places={places} max={max}
-      update={(selected,action='recalculate')=>run({...form,selected},action)}/>}
+    <section className="route-response" aria-label={t('Route results','मार्गका नतिजा')} ref={response} tabIndex={-1}>
+      {request&&<p role="status">{t('Checking routes and availability…','मार्ग र उपलब्धता जाँच्दै…')}</p>}
+      {retry&&<div role="alert">{reason(result.reason,t)} <button className="text-link" onClick={()=>run(retry.params,retry.action)}>{t('Retry','पुनः प्रयास')}</button></div>}
+      {(disabled||retry)&&<Browse/>}
+      {result?.matches&&<RouteResults data={result} form={form} places={places} max={max}
+        update={(selected,action='recalculate')=>run({...form,selected},action)}/>}
+    </section>
   </>
 }
 
