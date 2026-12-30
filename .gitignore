@@ -96,6 +96,15 @@ $RECYCLE.BIN/
 # Keep local datasets out of version control by default
 /data/*
 !/data/.gitkeep
+!/data/processed/
+/data/processed/*
+!/data/processed/sudurpashchim/
+/data/processed/sudurpashchim/*
+!/data/processed/sudurpashchim/attribution.json
+!/data/processed/sudurpashchim/destinations.json
+!/data/processed/sudurpashchim/districts.json
+!/data/processed/sudurpashchim/places.json
+!/data/processed/sudurpashchim/routes.json
 
 # Local working notes and tests pending review
 /docs/  

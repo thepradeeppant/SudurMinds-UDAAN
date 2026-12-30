@@ -50,6 +50,7 @@ def begin_write():
         except sqlite3.OperationalError as error:
             if getattr(error,"sqlite_errorcode",None) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED) or attempt==2:
                 raise
+            g.busy_retries=g.get("busy_retries",0)+1
             time.sleep(0.025*(attempt+1))
 
 

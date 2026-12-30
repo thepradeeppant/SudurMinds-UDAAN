@@ -20,6 +20,7 @@ def get_db():
             path.parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(path, timeout=2)
         g.db.execute("PRAGMA foreign_keys = ON")
+        g.db.execute("PRAGMA synchronous = FULL")
     return g.db
 
 

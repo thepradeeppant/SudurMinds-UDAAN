@@ -60,7 +60,7 @@ def journey(p):
                 "extra": routing.seconds(extra),
                 "largest": routing.seconds(max(individual)),
                 "legs": [(routing.seconds(x) + 59) // 60 for x in route["legs"]],
-                "source": "controlled"
+                "source": route.get("source","controlled")
                 if routing.mode() == "demo"
                 else "openrouteservice",
             },

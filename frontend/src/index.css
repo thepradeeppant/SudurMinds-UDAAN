@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./**/*.{js,jsx}";
+@source not "./**/*.test.jsx";
+@source "../index.html";
 
 :root {
   font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif;
@@ -232,6 +235,12 @@ footer .frame { min-height: clamp(62px, 8vh, 92px); padding-block: 14px; }
 .closed { color:#853817; background:#faebde; }
 .picture { width:100%; aspect-ratio:2; object-fit:cover; border-radius:16px; overflow:hidden; }
 .offer .picture { border-radius:19px 19px 0 0; }
+.example-photo {margin:0;min-width:0}
+.example-photo img {display:block;aspect-ratio:2.15;object-fit:cover;background:#dae7dc}
+.example-photo figcaption {color:#475d54;font-size:.75rem;line-height:1.45;padding:.45rem .1rem;overflow-wrap:anywhere}
+.offer .example-photo figcaption {padding-inline:1.25rem}
+.example-photo a {position:relative;z-index:1;text-decoration:underline;text-underline-offset:2px}
+.example-photo a:focus-visible {outline:3px solid #964420;outline-offset:2px}
 .drawing { color:#23584b; background:#f4c28a; }
 .drawing svg { width:100%; height:100%; }
 .drawing.guide,.drawing.stay { color:#325b64; background:#badbdb; }

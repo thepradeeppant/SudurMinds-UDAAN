@@ -4,8 +4,21 @@ import {useAccount} from '../services/auth'
 import {categories,local,money,details,access,answer} from '../services/marketplace'
 
 export function Picture({item}){
+  const {language,t}=useAccount()
   const [failed,setFailed]=useState(false)
   if(item.image&&!failed)return <img className="picture" src={(import.meta.env.VITE_API_BASE_URL||'/api')+'/public/media/'+item.image} alt={item.image_alt} onError={()=>setFailed(true)} />
+  const photo=item.illustration
+  if(photo&&!failed){
+    const src=['ghodaghodi','dodhara'].includes(photo.key)?'/'+photo.key+'.jpg':
+      (import.meta.env.VITE_API_BASE_URL||'/api')+'/demo/photos/'+photo.key
+    return <figure className="example-photo">
+      <img className="picture" loading="lazy" src={src} alt={photo[language]} onError={()=>setFailed(true)}/>
+      <figcaption>
+        {t('Illustration','नमुना तस्बिर')} · {photo[language]} · <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a>
+        {' · '}<a href={'https://creativecommons.org/licenses/by-sa/'+photo.version+'/'} target="_blank" rel="noreferrer">CC BY-SA {photo.version}</a>
+      </figcaption>
+    </figure>
+  }
   return <div className={'picture drawing '+(item.category||'village')} aria-hidden="true">
     <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
       <circle cx="254" cy="59" r="32" fill="#ffefbf"/>

@@ -7,6 +7,18 @@ from ..publication import asset, gate, visible
 from . import api
 
 
+@api.get("/demo/photos/<key>")
+def demo_photo(key):
+    if current_app.config["APP_ENV"] not in ("demo", "testing"):
+        abort(404)
+    from ..config import BACKEND
+    from ..demo_photos import PHOTOS
+
+    if key not in PHOTOS or key in {"dodhara", "ghodaghodi"}:
+        abort(404)
+    return send_from_directory(BACKEND / "demo_media", key + ".jpg")
+
+
 @api.get("/public/media/<public>")
 def media(public):
     rec = gate(public)

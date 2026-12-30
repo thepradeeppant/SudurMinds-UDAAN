@@ -49,6 +49,10 @@ def item(rec, wanted=None, group=1):
     }
     for kind in ("community", "provider"):
         result[kind] = pub.public_fields(pub.profile(kind, rec[kind + "_id"]))
+    if demo() and "fictional" in (rec["authority"] or ""):
+        from ..demo_photos import illustration
+
+        illustration(result)
     return result
 
 

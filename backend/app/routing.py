@@ -39,6 +39,10 @@ def within(limit, individual, combined, scope):
 
 def road(points):
     if mode() == "demo":
+        from .regional_data import directory
+        if points and points[0].get("public_id") in directory():
+            from .regional_routes import road as regional_road
+            return regional_road(points)
         return route(points)
     if mode() != "live":
         raise RouteError("disabled")

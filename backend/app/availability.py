@@ -175,9 +175,6 @@ def public_schedule(rec, offer, wanted=None, group=1, after=None):
         for d in occurrences(slot, set(plan["blackouts"])):
             if wanted and d != wanted:
                 continue
-            capacity=slot["capacity"] if offer["category"]=="product" else remaining(rec,offer,slot,d)
-            if offer["category"]!="product" and capacity<max(group,offer["minimum"]):
-                continue
             start = datetime.combine(d, datetime.min.time(), KTM) + timedelta(
                 minutes=slot["start_min"]
             )
@@ -187,13 +184,16 @@ def public_schedule(rec, offer, wanted=None, group=1, after=None):
                 or start >= after
                 or (offer["category"] == "product" and end > after)
             ):
-                choices.append(
-                    {
-                        "start": start.isoformat(),
-                        "end": end.isoformat(),
-                        "capacity": capacity,
-                    }
-                )
-    choices.sort(key=lambda x: x["start"])
+                choices.append((start, end, slot))
+    choices.sort(key=lambda x: x[0])
+    times=[]
+    # Check reserved capacity in chronological order only until the page is full.
+    for start,end,slot in choices:
+        capacity=slot["capacity"] if offer["category"]=="product" else remaining(rec,offer,slot,start.date())
+        if offer["category"]!="product" and capacity<max(group,offer["minimum"]):
+            continue
+        times.append({"start":start.isoformat(),"end":end.isoformat(),"capacity":capacity})
+        if len(times)==12:
+            break
     stock = offer.get("quantity", 1) >= {"kg": 1000, "100g": 100}.get(offer["unit"], 1)
-    return {"available": bool(choices and stock), "times": choices[:12]}
+    return {"available": bool(times and stock), "times": times}

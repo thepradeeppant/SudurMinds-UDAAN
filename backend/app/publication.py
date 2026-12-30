@@ -2,7 +2,7 @@
 
 import json
 
-from flask import abort, g
+from flask import abort, current_app, g
 
 from .audit import audit
 from .db import execute, one, uid
@@ -257,4 +257,11 @@ def public_fields(rec):
         data["image"] = rec["public_id"]
     else:
         data.pop("image_alt", None)
+        if (rec["kind"] == "community" and current_app.config["APP_ENV"] in ("demo", "testing")
+                and "fictional" in (rec["authority"] or "")):
+            from .demo_photos import community_photo
+
+            photo = community_photo(data["title"])
+            if photo:
+                data["illustration"] = photo
     return dict(public_id=rec["public_id"], **data)

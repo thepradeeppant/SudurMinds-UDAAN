@@ -6,7 +6,13 @@ If you're travelling from one town to another in Nepal and have an hour to spare
 
 We want to help travellers find nearby communities, see what people make or grow there, and plan stops around their interests and time. We'd also like local sellers to be able to put orders together so a traveller can pick everything up at one stop.
 
-## Where we're starting
+## Try a route in Sudurpashchim
+
+Open [Plan a route](http://127.0.0.1:5173/plan) after starting the app. Pick **Dhangadhi → Ghodaghodi Lake** under **Suggested drives** and choose **Preview drive**. Try Martadi to Kolti next, or search in English or नेपाली. The directory covers 122 mapped places across all nine districts, including 45 featured places and 18 suggested drives.
+
+Development shows a road preview without partner records. The optional demo adds fictional hosts and lets you **Build a sample day**. Distances and driving times come from a local road model. Routes end at nearby road points, sometimes hundreds of metres from a landmark. Traffic, closures, turn restrictions, terrain and access to entrances need local checks. Please don't use the preview for navigation.
+
+## What you can try
 
 Browse communities and search for meals, stays, guides, cultural activities, farm visits, workshops and local products in English or नेपाली. An artisan can offer a workshop and sell a basket without hosting overnight guests.
 
@@ -80,18 +86,23 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-allocation-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-workflow-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-earnings-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-region-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
 On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. The first seed creates three fictional communities, six offerings and unique local sign-ins. The optional second seed adds eleven examples for the itinerary planner. Run each seed only once. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
 
-Open [Plan a route](http://127.0.0.1:5173/plan), choose **Choose manually** and keep the example departure at 7 am Nepal time on the day after seeding. Select **20** and **Find stops**, then add Reed Valley. The direct drive is 90 minutes and the new drive is 110 minutes. Remove the stop and try 19 minutes to see it drop out. The examples repeat weekly for 12 weeks. Use a matching day if returning later.
+The last seed adds 22 fictional communities, 88 providers and 176 offers near mapped towns. It needs the preceding seeds. All host details, prices, pickup arrangements and sample expenses are for practice. Check the sample day's transport, entry fees and taxes before using the planner.
+
+Try **Dhangadhi → Ghodaghodi Lake** and look for the bamboo workshop in Chaumala or lunch in Masuriya. Expand **More experiences** to see all activities, prices and pickup times. The [Communities page](http://127.0.0.1:5173/communities) has the full demo directory. Photos illustrate a region or activity. They don't identify participating providers or their premises.
+
+For a repeatable detour test open [Plan a route](http://127.0.0.1:5173/plan), select **Controlled example**, choose **Choose manually** and keep the example departure at 7 am Nepal time on the day after seeding. Select **20** and **Find stops**, then add Reed Valley. The direct drive is 90 minutes and the new drive is 110 minutes. Remove the stop and try 19 minutes to see it drop out. The examples repeat weekly for 12 weeks. Use a matching day if returning later.
 
 Open [Itinerary](http://127.0.0.1:5173/itinerary) and select **Open sample itinerary**. The two-day trip costs NPR 4,250, including NPR 3,250 in projected community spending. Remove the artisan workshop to see both figures drop by NPR 400. Sign in to save the plan privately. A saved plan reserves nothing.
 
 To plan your own trip, select a stop and choose **Create itinerary**. Enter your total or per-person budget. Leave unknown costs blank and use zero only for charges already included or inapplicable. Try **Budget Friendly**, **Best Experience** and **Community Impact**. Plans that win multiple modes appear once.
 
-The fictional itinerary uses controlled times. If an old demo lacks route data, preserve it and use a fresh path ending in `demo.sqlite3`. Development opens in browse mode with a separate public road comparison.
+The fictional itinerary uses controlled times. If an old demo lacks route data, preserve it and use a fresh path ending in `demo.sqlite3`.
 
 ### Try a request
 
@@ -125,6 +136,25 @@ The Flask command `process-workflows` checks deadlines and reminders between vis
 
 For the optional simulated payment method, set `$env:PAYMENT_SIMULATION_ENABLED = "true"` in the demo terminal before running Flask. Real imports and payment gateways are disabled. Public impact summaries are off by default.
 
+### Run a seeded demo alongside development
+
+After the one-time setup above, you can keep development on port 5173 and run the demo in two separate terminals from the project root. Use **Ctrl+C** in each to stop it. The demo account passwords are generated when seeding. No sign-in is needed to explore stops.
+
+```powershell
+$env:APP_ENV = "demo"
+$env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
+$env:SAJHA_PORT = "5050"
+.\.venv\Scripts\python.exe -m backend.serve
+```
+
+```powershell
+$env:FLASK_RUN_PORT = "5050"
+Set-Location frontend
+npm run dev -- --mode showcase --host localhost --port 5180 --strictPort
+```
+
+Open [demo routes](http://localhost:5180/plan), [community stops](http://localhost:5180/communities) or [the marketplace](http://localhost:5180/explore). The sample services run for 12 weeks from the day after seeding. For later presentations, create a fresh demo in a separate directory.
+
 ### A road check in Sudurpashchim
 
 We compared driving from [Dhangadhi Bus Park](https://mapcarta.com/N1459879748) to the road near the [mapped reserve office](https://mapcarta.com/N4445359089), with and without [Mahendranagar Park](https://mapcarta.com/W249854445). The stop added about three minutes of driving in the saved estimate. The road point is 147 metres from the office marker. The entrance, community access and current road conditions still need local verification.
@@ -137,4 +167,10 @@ The Flask commands `db-status`, `db-backup` and `cleanup-expired` check the migr
 
 **Team** — Pradeep Pant, Riya Joshi, and Bikash Tharu
 
-[MIT License](LICENSE)
+## Sources and licence
+
+The separate demo uses locally stored [Wikimedia Commons photographs](backend/demo_media/). Each caption links to its source, photographer and Creative Commons licence. The [credit list](backend/app/demo_photos.py) records the original filenames and CC BY-SA versions for the web previews. These photos retain their own licences.
+
+The [MIT licence](LICENSE) covers project code. The [regional data](data/processed/sudurpashchim/) is derived from the [Geofabrik Nepal extract](https://download.geofabrik.de/asia/nepal.html) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The [source record](data/processed/sudurpashchim/attribution.json) describes our static speed assumptions, informed by the [OSRM car profile](https://github.com/Project-OSRM/osrm-backend/blob/master/profiles/car.lua). Regional background comes from the [Nepal Tourism Board](https://ntb.gov.np/en/sudurpaschim-province).
+
+Photos via Wikimedia Commons, resized for the web under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) — [Ghodaghodi Lake by Gagan Raj Rai](https://commons.wikimedia.org/wiki/File:Ghoda_ghodi_lake,_Kailali.JPG) and [Dodhara Chandani bridge by Shivagoutam](https://commons.wikimedia.org/wiki/File:Chadani_Dodhara_Suspension_Bridge.JPG).

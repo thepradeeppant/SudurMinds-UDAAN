@@ -10,7 +10,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 def configure(app):
     # Tests never read the laptop's .env. The process environment takes priority.
     settings = {}
-    if os.getenv("APP_ENV") != "testing":
+    if os.getenv("APP_ENV","development") in ("development","demo"):
         settings.update(dotenv_values(BACKEND.parent / ".env"))
     settings.update(os.environ)
     mode = settings.get("APP_ENV", "development")
@@ -37,7 +37,21 @@ def configure(app):
             path.exists() and path.stat().st_nlink > 1
         ):
             raise ValueError("Use a separate database named for this environment")
+    restricted=mode in ("production","staging")
+    if restricted and os.getenv("APP_ENV")!=mode:
+        raise ValueError("Inject the environment in the service configuration")
+    origin=settings.get("PUBLIC_ORIGIN","")
+    if restricted:
+        from urllib.parse import urlsplit
+        parsed=urlsplit(origin)
+        if len(key.strip())<32 or not parsed.hostname or parsed.username is not None or origin!="https://"+parsed.netloc or parsed.port==0:
+            raise ValueError("Set a dedicated HTTPS origin and environment secret")
     app.config.update(
+        RESTRICTED=restricted,
+        LOCAL_PORT=int(settings.get("SAJHA_PORT","8080")),
+        PUBLIC_ORIGIN=origin,
+        TRUSTED_HOSTS=[parsed.hostname] if restricted else None,
+        DEBUG=False,
         ROUTING_MODE="demo"
         if mode in ("demo", "testing")
         else settings.get("ROUTING_MODE", "browse"),

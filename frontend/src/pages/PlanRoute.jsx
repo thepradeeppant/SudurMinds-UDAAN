@@ -5,11 +5,11 @@ import {local} from '../services/marketplace'
 import {defaults,remember,restore,clearJourney} from '../services/journey'
 import {requestJourney,reason} from '../services/discovery'
 import RouteForm from '../components/RouteForm'
+import DistrictExplorer from '../components/DistrictExplorer'
 import Corridor from '../components/Corridor'
 import LocationConsent from '../components/LocationConsent'
 import RouteResults from '../components/RouteResults'
 import {Status} from '../components/Forms'
-import '../journey.css'
 
 function Browse(){
   const {t,language}=useAccount()
@@ -23,12 +23,29 @@ function Browse(){
   </section>
 }
 
+function DirectoryPlanner({places,options}){
+  const {t}=useAccount()
+  const region=places.filter(p=>p.source_ref)
+  const examples=places.filter(p=>!p.source_ref)
+  const [practice,setPractice]=useState(()=>{const previous=restore(places,options.mode);return !!previous&&examples.some(p=>p.public_id===previous.origin)})
+  if(!region.length)return <Planner places={places} options={options}/>
+  return <>
+    {!!examples.length&&<div className="flex flex-wrap gap-2 mt-3">
+     <button className="secondary" aria-pressed={!practice} onClick={()=>setPractice(false)}>{t('Regional roads','क्षेत्रीय सडक')}</button>
+     <button className="secondary" aria-pressed={practice} onClick={()=>setPractice(true)}>{t('Controlled example','अभ्यास उदाहरण')}</button>
+    </div>}
+    <Planner key={String(practice)} places={practice?examples:region} options={options}/>
+  </>
+}
+
 function Planner({places,options}){
   const {t}=useAccount()
   const {mode,max_stops:max}=options
   const disabled=mode==='browse'||places.length<2
   const [saved]=useState(()=>disabled?null:restore(places,mode))
-  const [form,setForm]=useState(()=>saved||defaults(places,mode))
+  const regional=!!places[0]?.source_ref
+  const initial=()=>regional?{...defaults(places,mode),origin:places[0].public_id,destination:places[1]?.public_id||''}:defaults(places,mode)
+  const [form,setForm]=useState(()=>saved||initial())
   const [result,setResult]=useState(null)
   const [request,setRequest]=useState(()=>saved?{params:saved,action:'recalculate'}:null)
   const [retry,setRetry]=useState(null)
@@ -70,12 +87,15 @@ function Planner({places,options}){
     setRequest({params,action})
   }
   return <>
-    {mode==='demo'&&<p className="demo-note">{t('Fictional demo · Locations and driving times are illustrative. Do not use for navigation.','काल्पनिक नमुना · स्थान र यात्रा समय उदाहरण हुन्। वास्तविक यात्रामा प्रयोग नगर्नुहोस्।')}</p>}
+    {regional&&<DistrictExplorer {...{places,change,form,run}}/>}
+    {regional&&<p className="demo-note">{mode==='demo'?t('Fictional services · Road estimates only. Not for navigation.','काल्पनिक सेवा · सडक समय अनुमान मात्र हो। नेभिगेसनका लागि होइन।'):t('Road preview only. No verified community stops.','सडक पूर्वावलोकन मात्र। प्रमाणित बिसौनी छैनन्।')}</p>}
+    {!regional&&mode==='demo'&&<p className="demo-note">{t('Fictional demo · Locations and driving times are illustrative. Do not use for navigation.','काल्पनिक नमुना · स्थान र यात्रा समय उदाहरण हुन्। वास्तविक यात्रामा प्रयोग नगर्नुहोस्।')}</p>}
     {disabled?<Corridor/>:<>
       <LocationConsent places={places} disabled={!!request} onSuggest={origin=>change({origin})}/>
-      <RouteForm {...{form,places,change,disabled}} submit={()=>run(form,'search')} reset={()=>change(defaults(places,mode))} busy={!!request}/>
+      <RouteForm {...{form,places,change,disabled}} preview={mode==='regional'} submit={()=>run(form,'search')} reset={()=>change(initial())} busy={!!request}/>
     </>}
     {disabled&&<p role="status">{reason('disabled',t)}</p>}
+    {mode==='regional'&&<details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>}
     {mode==='demo'&&<div className="flex flex-wrap items-center gap-4">
       <Link className="secondary" to="/itinerary">{t('Try the itinerary demo','यात्रा नमुना हेर्नुहोस्')} →</Link>
       <details className="route-example"><summary>{t('View the public road check','सार्वजनिक सडक जाँच हेर्नुहोस्')}</summary><Corridor/></details>
@@ -95,7 +115,7 @@ function Directory({reload}){
   if(options?.failed||data?.failed)return <><p role="alert">{t('Unable to load places.','स्थान प्राप्त गर्न सकिएन।')}</p>
     <button className="secondary" onClick={reload}>{t('Retry','पुनः प्रयास')}</button><Browse/></>
   if(!options||!data)return <Status/>
-  return <Planner places={data.places} options={options}/>
+  return <DirectoryPlanner places={data.places} options={options}/>
 }
 
 export default function PlanRoute(){

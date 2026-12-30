@@ -26,7 +26,7 @@ function Start({options,directory,routeOptions}){
   }
   return <>
     {options.sample&&places.length>=2&&<div className="example-trip">
-      <div><strong>{t('Two days in Reed Valley','नर्कट उपत्यकामा दुई दिन')}</strong>
+      <div><strong>{t('Two-day practice trip','दुई दिने नमुना यात्रा')}</strong>
         <p>{t('Fictional example · 1 traveller · 8 services · NPR 5,000 budget','काल्पनिक नमुना · १ यात्री · ८ सेवा · रु ५,००० बजेट')}</p></div>
       <button className="secondary" disabled={busy} onClick={()=>create(()=>samplePlan(options.sample,places))}>{t('Open sample itinerary','नमुना यात्रा खोल्नुहोस्')} →</button>
     </div>}

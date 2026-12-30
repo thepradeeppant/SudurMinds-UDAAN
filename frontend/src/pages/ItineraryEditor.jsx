@@ -52,7 +52,7 @@ function Editor({initial}){
   return <main className="frame market trip">
     <Link className="text-link" to={id?'/itineraries':'/itinerary'}>← {id?t('My itineraries','मेरा योजना'):t('Change preferences','प्राथमिकता बदल्नुहोस्')}</Link>
     <h1>{id?data.name:t('Your itinerary','तपाईंको यात्रा')}</h1>
-    {data.demo&&<p className="demo-note">{t('Fictional demo · Controlled road times','काल्पनिक नमुना · उदाहरण यात्रा समय')}</p>}
+    {data.demo&&<p className="demo-note">{t('Practice itinerary · Driving times are illustrative estimates.','अभ्यास यात्रा · यात्रा समय अनुमानित हो।')}</p>}
     <p>{p.departure.replace('T',' · ')} · {t('Nepal time','नेपाल समय')} · {p.days} {t(p.days===1?'day':'days','दिन')} · {p.travellers} {t(p.travellers===1?'traveller':'travellers','यात्री')}</p>
     {!id&&data.plans?.length>0&&<Link className="text-link" to="/itinerary/compare">{t('Compare alternatives','विकल्प तुलना')}</Link>}
     {data.changed&&<section className="issues" role="alert">

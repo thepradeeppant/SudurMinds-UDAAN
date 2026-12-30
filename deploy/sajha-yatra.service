@@ -1,0 +1,21 @@
+[Unit]
+Description=Sajha Yatra API
+After=network.target
+
+[Service]
+Type=simple
+User=sajha
+Group=sajha
+WorkingDirectory=/srv/sajha/current
+EnvironmentFile=/etc/sajha/runtime.env
+ExecStart=/srv/sajha/venv/bin/python -m backend.serve
+Restart=on-failure
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sajha
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

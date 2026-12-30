@@ -15,14 +15,19 @@ from .validation import choice, fields, text
 
 def places():
     demo = routing.mode() == "demo"
-    return rows(
+    from .regional_data import directory, visible_places
+    if current_app.config["APP_ENV"]=="development" and routing.mode()=="browse":
+        return list(directory().values())
+    data=rows(
         """SELECT public_id,name_en,name_ne,district,municipality,latitude,longitude FROM places
          WHERE status='active' AND verification_status=? AND (? OR (verified_at IS NOT NULL AND verified_at<=?))
+         AND id NOT IN (SELECT place_id FROM regional_destinations)
          ORDER BY id""",
         "demo" if demo else "verified",
         demo,
         now(),
     )
+    return data + (visible_places() if demo else [])
 
 
 def parameters():
@@ -95,6 +100,9 @@ def experiences(offers, arrival):
                 "public_id": rec["public_id"],
                 "duration": data["duration"],
                 "category": data["category"],
+                "price": data["price"],
+                "unit": data["unit"],
+                "free": data["free"],
                 "available": times["available"],
                 "time": times["times"][0]["start"] if times["available"] else None,
                 **{k: content.get(k) for k in ("title", "alt_title", "language")},
@@ -116,6 +124,7 @@ def discover(suggest=False):
         return cache[key]
 
     base = via([])
+    regional=base.get("source")=="osm-local"
     candidates = {}
     inaccessible = 0
     for community in rows(
@@ -124,6 +133,8 @@ def discover(suggest=False):
         if not pub.visible(community):
             continue
         cid = community["community_id"]
+        if routing.mode()=="demo" and regional!=bool(rows("SELECT 1 FROM regional_destinations WHERE community_id=?",cid)):
+            continue
         offers = offerings(cid)
         if not offers:
             continue
@@ -189,7 +200,8 @@ def discover(suggest=False):
     result.sort(key=lambda x: (not x["available"], x["combined"]))
     return {
         "mode": routing.mode(),
-        "source": "controlled" if routing.mode() == "demo" else "openrouteservice",
+        "source": journey.get("source","controlled" if routing.mode()=="demo" else "openrouteservice"),
+        "meters":journey.get("meters"),
         "estimated_at": now(),
         "baseline": routing.seconds(base["seconds"]),
         "geometry": journey["geometry"],

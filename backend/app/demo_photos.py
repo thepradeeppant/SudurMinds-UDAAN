@@ -1,0 +1,243 @@
+"""Licensed illustrations for fictional stops. People in photos are not identified as hosts."""
+
+from urllib.parse import quote
+
+# Commons file, author, CC BY-SA version, English and Nepali captions.
+PHOTOS = {
+    "dadeldhura": (
+        "View_from_AmarGadi_DadelDhura.jpg",
+        "Imsurit",
+        "4.0",
+        "Amargadhi, Dadeldhura",
+        "अमरगढी, डडेलधुरा",
+    ),
+    "baitadi": (
+        "Patan_valley_in_the_Baitadi_district_of_Nepal.jpg",
+        "Nirajan pant",
+        "4.0",
+        "Patan valley, Baitadi",
+        "पाटन उपत्यका, बैतडी",
+    ),
+    "darchula": ("Darchula.jpg", "Dr. Unknown", "4.0", "Darchula", "दार्चुला"),
+    "doti": (
+        "Dipayal.jpg",
+        "Bhaskar Pyakurel",
+        "2.0",
+        "Seti valley, Dipayal",
+        "सेती उपत्यका, दिपायल",
+    ),
+    "bajhang": (
+        "16-09-01_164250_Nepal_Bajhang_Looking_E_Over_Chainpur_Bazaar.jpg",
+        "Awasman",
+        "4.0",
+        "Chainpur, Bajhang",
+        "चैनपुर, बझाङ",
+    ),
+    "achham": (
+        "A_view_of_Sanfebagar.jpg",
+        "Redpandamoon",
+        "4.0",
+        "Sanfebagar, Achham",
+        "साँफेबगर, अछाम",
+    ),
+    "bajura": (
+        "Badimalika_Temple_4186M,_Bajura,_Nepal.jpg",
+        "sigdelsanjog",
+        "4.0",
+        "Badimalika, Bajura",
+        "बडीमालिका, बाजुरा",
+    ),
+    "lunch": ("Nepali_Dal_Bhat.JPG", "Smnbhattarai", "4.0", "Dal bhat", "दालभात"),
+    "breakfast": (
+        "Sel_Roti_made_at_Solukhumbu,_Nepal.jpg",
+        "Iamsumantmg",
+        "4.0",
+        "Sel roti, Solukhumbu",
+        "सेलरोटी, सोलुखुम्बु",
+    ),
+    "basket": (
+        "Local_Bamboo_basket.jpg",
+        "Yeshwanth Dewan",
+        "4.0",
+        "Bamboo basket",
+        "बाँसको टोकरी",
+    ),
+    "weave": (
+        "Dhaka_weaving_machine.JPG",
+        "Shree Krishna Dhital",
+        "3.0",
+        "Dhaka loom",
+        "ढाका बुन्ने तान",
+    ),
+    "stay": (
+        "Ghale_gau,_Lamjung.JPG",
+        "Gaurab",
+        "3.0",
+        "Ghale Gaun, Lamjung",
+        "घलेगाउँ, लमजुङ",
+    ),
+    "farm": ("Balthali.jpg", "Gaurav_Dhwaj_Khadka", "4.0", "Balthali", "बल्थली"),
+    "park": (
+        "Shuklaphanta_Grasslands.jpg",
+        "MITESHSTHA",
+        "4.0",
+        "Shuklaphanta grassland",
+        "शुक्लाफाँटाको घाँसे मैदान",
+    ),
+    "karnali": (
+        "Karnali_Bridge_Karnali_River_Chisapani_Kailali_Pradesh_7_Nepal_Rajesh_Dhungana_(41).jpg",
+        "Rajesh Dhungana",
+        "4.0",
+        "Karnali Bridge, Chisapani",
+        "कर्णाली पुल, चिसापानी",
+    ),
+    "fort": (
+        "AmarGadi_DadelDhura.jpg",
+        "Imsurit",
+        "4.0",
+        "Amargadhi, Dadeldhura",
+        "अमरगढी, डडेलधुरा",
+    ),
+    "flatlands": (
+        "Flatlands_in_the_hills_of_Far_West_Nepal,_Patan,_Baitadi.jpg",
+        "Vijaythapa333",
+        "4.0",
+        "Patan, Baitadi",
+        "पाटन, बैतडी",
+    ),
+    "mountains": (
+        "Mountain,_Village,_and_River_Landscape_of_Darchula_in_Api_Nampa_Conservation_Area.jpg",
+        "Sunuwargr",
+        "4.0",
+        "Api Nampa, Darchula",
+        "अपि नाम्पा, दार्चुला",
+    ),
+    "temple": (
+        "Shree_Shaileshwori_Temple.jpg",
+        "Gaurav Dhwaj Khadka",
+        "4.0",
+        "Shaileshwori Temple, Silgadhi",
+        "शैलेश्वरी मन्दिर, सिलगढी",
+    ),
+    "valley": (
+        "City_Of_Chainpur.jpg",
+        "Abhishek Thapa Kshetri",
+        "4.0",
+        "Chainpur, Bajhang",
+        "चैनपुर, बझाङ",
+    ),
+    "lake": (
+        "Ramaroshan,_Achham_,_Nepal.jpg",
+        "Aditya Pal",
+        "4.0",
+        "Ramaroshan, Achham",
+        "रामारोशन, अछाम",
+    ),
+    "hills": (
+        "Badimalika_Temple,_Bajura,_Nepal.jpg",
+        "sigdelsanjog",
+        "4.0",
+        "Badimalika, Bajura",
+        "बडीमालिका, बाजुरा",
+    ),
+    "fruit": (
+        "Orange_farming_Nepal.jpg",
+        "Krish Dulal",
+        "3.0",
+        "Orange farming in Nepal",
+        "सुन्तला खेती",
+    ),
+    "pottery": (
+        "Clay_pot_Bhaktapur.jpg",
+        "Gita Dhoj Karki",
+        "4.0",
+        "Clay pots, Bhaktapur",
+        "माटाका भाँडा, भक्तपुर",
+    ),
+    "ghodaghodi": (
+        "Ghoda_ghodi_lake,_Kailali.JPG",
+        "Gagan Raj Rai",
+        "3.0",
+        "Ghodaghodi Lake, Kailali",
+        "घोडाघोडी ताल, कैलाली",
+    ),
+    "dodhara": (
+        "Chadani_Dodhara_Suspension_Bridge.JPG",
+        "Shivagoutam",
+        "3.0",
+        "Dodhara Chandani bridge",
+        "दोधारा चाँदनी पुल",
+    ),
+}
+
+REGIONAL = {
+    "Dhangadhi": "ghodaghodi",
+    "Attariya": "karnali",
+    "Lamki Chuha": "breakfast",
+    "Tikapur": "weave",
+    "Chaumala": "basket",
+    "Masuriya": "lunch",
+    "Mahendranagar": "dodhara",
+    "Daiji": "park",
+    "Amargadhi": "fort",
+    "Syauli": "dadeldhura",
+    "Dasharathchand": "flatlands",
+    "Patan": "baitadi",
+    "Darchula Khalanga": "darchula",
+    "Gokuleshwar": "mountains",
+    "Dipayal": "doti",
+    "Silgadhi": "temple",
+    "Chainpur": "bajhang",
+    "Sunkuda": "valley",
+    "Mangalsen": "lake",
+    "Sanfebagar": "achham",
+    "Martadi": "bajura",
+    "Dhulachaur": "hills",
+}
+CONTROLLED = {"Reed Valley": "basket", "Orchard Hill": "fruit", "Clay Bend": "pottery"}
+
+
+def credit(key):
+    filename, author, version, en, ne = PHOTOS[key]
+    return {
+        "key": key,
+        "source": "https://commons.wikimedia.org/wiki/File:" + quote(filename),
+        "author": author,
+        "version": version,
+        "en": en,
+        "ne": ne,
+    }
+
+
+def community_photo(title):
+    key = CONTROLLED.get(title)
+    if title.endswith(" · Demo"):
+        key = REGIONAL.get(title.removesuffix(" · Demo"))
+    return credit(key) if key else None
+
+
+def illustration(item):
+    scene = item["community"].get("illustration")
+    if not scene or item.get("image"):
+        return
+    text = item["title"].casefold()
+    category = item["category"]
+    key = scene["key"]
+    if category == "meal":
+        key = "breakfast" if "breakfast" in text or "sel roti" in text else "lunch"
+    elif category == "stay":
+        key = "stay"
+    elif category == "farm":
+        key = "fruit" if "orchard" in text else "farm"
+    elif category in ("workshop", "product"):
+        if "clay" in text or "potter" in text:
+            key = "pottery"
+        elif "fruit" in text:
+            key = "fruit"
+        elif "bamboo" in text or "basket" in text:
+            key = "basket"
+        else:
+            key = "weave"
+    elif "wildlife" in text:
+        key = "park"
+    item["illustration"] = credit(key)

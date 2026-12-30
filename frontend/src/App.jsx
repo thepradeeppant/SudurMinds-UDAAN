@@ -26,7 +26,7 @@ import ManageCommunity from './pages/ManageCommunity'
 import ManageListings from './pages/ManageListings'
 import ReviewQueue from './pages/ReviewQueue'
 import ImportPreview from './pages/ImportPreview'
-import PlanRoute from './pages/PlanRoute'
+import './journey.css'
 import MeetingPoints from './pages/MeetingPoints'
 import ItineraryPreferences from './pages/ItineraryPreferences'
 import CompareItineraries from './pages/CompareItineraries'
@@ -48,6 +48,7 @@ import CollectiveParticipation from './pages/CollectiveParticipation'
 import RotationSettings from './pages/RotationSettings'
 import OfferingSpecifications from './pages/OfferingSpecifications'
 import './allocation.css'
+const PlanRoute=lazy(()=>import('./pages/PlanRoute'))
 const MyTrips=lazy(()=>import('./pages/MyTrips'))
 const EarningsDashboard=lazy(()=>import('./pages/EarningsDashboard'))
 const MyEarnings=lazy(()=>import('./pages/MyEarnings'))

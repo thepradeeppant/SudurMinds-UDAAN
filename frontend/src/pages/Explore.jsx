@@ -1,4 +1,4 @@
-import {useSearchParams} from 'react-router'
+import {Link,useSearchParams} from 'react-router'
 import {useAccount,useResource} from '../services/auth'
 import {paisa} from '../services/marketplace'
 import {Status} from '../components/Forms'
@@ -23,6 +23,7 @@ export default function Explore(){
   return <main className="frame market">
     <p className="eyebrow">{t('Sudurpashchim','सुदूरपश्चिम')} {data?.demo&&t(' · Fictional demo',' · काल्पनिक नमुना')}</p>
     <h1>{t('Explore local offerings','स्थानीय सेवा र उत्पादन')}</h1>
+    {data?.demo&&<Link className="text-link" to="/plan">{t('Find stops along your route','मार्गका बिसौनी खोज्नुहोस्')} →</Link>}
     <SearchFilters key={params.toString()+Boolean(places?.communities)} params={params} apply={set} communities={places?.communities||[]}/>
     {places?.failed&&<Status data={places}/>}
     <div className="flex justify-between items-center">

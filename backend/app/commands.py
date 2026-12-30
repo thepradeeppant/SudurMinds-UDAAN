@@ -13,6 +13,12 @@ from .routes.auth import issue_codes
 from .security import now
 from .validation import contact, hash_password
 
+DEMO_INTROS = {
+    "Reed Valley": ("Learn to weave a bamboo tray and pick up a basket at the shared desk.", "बाँसको नाङ्लो बुन्न सिक्नुहोस् र साझा केन्द्रबाट टोकरी लिनुहोस्।"),
+    "Orchard Hill": ("Walk the orchard with a grower and take home a box of seasonal fruit.", "किसानसँग बगैँचा घुम्नुहोस् र मौसमी फलफूलको बाकस लैजानुहोस्।"),
+    "Clay Bend": ("Join the potters for a short class and collect a handmade clay cup.", "कुमालेसँग माटोको काम सिक्नुहोस् र हातले बनाएको कप लिनुहोस्।"),
+}
+
 
 def demo_catalog(cid, letter):
     """Fictional examples in the demo transaction only."""
@@ -67,8 +73,7 @@ def demo_catalog(cid, letter):
         json.dumps(
             copy(
                 *name,
-                "A fictional community for practice.",
-                "अभ्यासका लागि काल्पनिक समुदाय।",
+                *DEMO_INTROS[name[0]],
             )
         ),
     )
@@ -178,6 +183,20 @@ def demo_catalog(cid, letter):
 
 
 def register_commands(app):
+    @app.cli.command("ops-check")
+    def ops_check():
+        from .operations import probe
+        report=probe()
+        click.echo(json.dumps(report))
+        if report["alerts"]:
+            raise click.ClickException("Operator review required")
+
+    @app.cli.command("seed-region-demo")
+    def seed_region():
+        from .demo_sudurpaschim import seed
+        seed()
+        click.echo("Regional demo loaded. No real providers or bookings.")
+
     @app.cli.command("db-status")
     def status():
         click.echo(f"{current_version(get_db())}/{len(list(scripts()))}")
