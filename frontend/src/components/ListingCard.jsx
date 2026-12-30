@@ -7,13 +7,13 @@ export function Picture({item}){
   const {language,t}=useAccount()
   const creditId=useId()
   const [failed,setFailed]=useState(false)
-  if(item.image&&!failed)return <img className="picture" src={(import.meta.env.VITE_API_BASE_URL||'/api')+'/public/media/'+item.image} alt={item.image_alt} onError={()=>setFailed(true)} />
+  if(item.image&&!failed)return <img className="picture" loading="lazy" decoding="async" src={(import.meta.env.VITE_API_BASE_URL||'/api')+'/public/media/'+item.image} alt={item.image_alt} onError={()=>setFailed(true)} />
   const photo=item.illustration
   if(photo&&!failed){
     const src=['ghodaghodi','dodhara'].includes(photo.key)?'/'+photo.key+'.jpg':
       (import.meta.env.VITE_API_BASE_URL||'/api')+'/demo/photos/'+photo.key
     return <figure className="example-photo">
-      <img className="picture" loading="lazy" src={src} alt={t('Illustration','नमुना तस्बिर')+' · '+photo[language]} onError={()=>setFailed(true)}/>
+      <img className="picture" loading="lazy" decoding="async" src={src} alt={t('Illustration','नमुना तस्बिर')+' · '+photo[language]} onError={()=>setFailed(true)}/>
       {photo.source&&<>
       <button type="button" className="photo-info" aria-label={t('Photo source','तस्बिरको स्रोत')+' · '+photo[language]} popoverTarget={creditId}>
         <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">

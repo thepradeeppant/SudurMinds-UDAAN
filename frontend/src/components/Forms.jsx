@@ -45,8 +45,8 @@ export function Language({value}) {
 
 export function Status({data}) {
   const {t}=useAccount()
-  if (!data) return <p role="status">{t('Loading…','लोड हुँदै छ…')}</p>
-  if (data.failed) return <p role="alert">{t('Unable to load. Check your access or try again.','पहुँच जाँच्नुहोस् वा फेरि प्रयास गर्नुहोस्।')}</p>
+  if (!data) return <p className="load-state" role="status">{t('Loading…','लोड हुँदै छ…')}</p>
+  if (data.failed) return <p className="view-empty" role="alert">{t('Unable to load. Check your access or try again.','पहुँच जाँच्नुहोस् वा फेरि प्रयास गर्नुहोस्।')}</p>
   return null
 }
 

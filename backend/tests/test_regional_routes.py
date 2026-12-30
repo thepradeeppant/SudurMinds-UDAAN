@@ -88,6 +88,18 @@ def test_booking_choices_follow_selected_stops_and_hard_limits(trip):
     for plan in complete:
         assert list(dict.fromkeys(x["stop"] for x in plan["items"])) == stops
         assert sum(i["cost"] for i in plan["items"]) + 100000 == plan["summary"]["total"]
+    p.update(days=2, accommodation="community")
+    overnight = generate()
+    route = overnight["map"]
+    assert [a["stop"] for a in route["anchors"][1:-1]] == stops
+    assert len(route["boundaries"]) == 4
+    assert route["boundaries"][-1] == len(route["geometry"]) - 1
+    assert all(set(a) <= {"name_en", "name_ne", "latitude", "longitude", "stop", "profile"}
+               for a in route["anchors"])
+    assert overnight["plans"] and any(
+        x["category"] == "stay" for x in overnight["plans"][0]["items"]
+    )
+    p.update(days=1, accommodation="none")
     expenses["transport"] = None
     draft = generate()
     assert not draft["plans"] and draft["reasons"] == ["costs"]

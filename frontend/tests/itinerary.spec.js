@@ -1,4 +1,6 @@
 import {expect,test} from '@playwright/test'
+import {PDFDocument} from 'pdf-lib'
+import {readFile} from 'node:fs/promises'
 import {AxeBuilder} from '@axe-core/playwright'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -56,6 +58,18 @@ test('road comparison, edit, save, reload, price acknowledgement and alternative
     await page.getByRole('link',{name:/Try the itinerary demo/}).click()
     await btn(/Open sample itinerary/).click()
     await expect(amount).toHaveText('NPR 4,250')
+    const download=async lang=>{
+      const ready=page.waitForEvent('download')
+      await page.locator('.trip-heading button').click()
+      const file=await ready
+      expect(file.suggestedFilename().endsWith('-'+lang+'.pdf')).toBe(true)
+      const pdf=await PDFDocument.load(await readFile(await file.path()))
+      expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2)
+      expect(pdf.getTitle()).toContain('Sajha Yatra')
+    }
+    await download('en')
+    await expect(page.locator('.day-map .visit-list')).toContainText('Reed Valley')
+    await expect(page.locator('.day-map .route-pin.end')).toHaveText('A')
     await expect(page.locator('.impact-box strong')).toHaveText('NPR 3,250')
     await check(page)
     await page.screenshot({path:info.outputPath('itinerary.png'),fullPage:true})
@@ -66,9 +80,12 @@ test('road comparison, edit, save, reload, price acknowledgement and alternative
     await expect(amount).toHaveText('NPR 3,850')
     await expect(page.locator('.impact-box strong')).toHaveText('NPR 2,850')
     await btn('Day 2').click()
+    await expect(page.locator('.day-map .route-pin.end')).toHaveText('B')
+    await expect(page.locator('.day-map')).toContainText('Checkout')
     await expect(page.getByText('Local breakfast')).toBeVisible()
     await page.setViewportSize({width:320,height:750})
     await btn('नेपाली').click()
+    await download('ne')
     await check(page)
     await btn('EN (English)').click()
     await page.getByRole('link',{name:/Sign in to save/}).click()
@@ -81,6 +98,7 @@ test('road comparison, edit, save, reload, price acknowledgement and alternative
     await expect(amount).toHaveText('NPR 3,850')
     await btn('Save itinerary').click()
     await expect(page).toHaveURL(/itineraries\//)
+    await expect(page.locator('.day-map .route-pin:not(.end)')).toHaveCount(1)
     await expect(amount).toHaveText('NPR 3,850')
     const changed=once(server.stdout,'data')
     server.stdin.write('price\n')

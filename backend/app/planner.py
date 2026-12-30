@@ -160,6 +160,7 @@ class Planner:
         self.p, self.departure = validate(raw)
         self.expenses = expenses(fees, self.p)
         self.stops, self.route, self.issues = scheduling.journey(self.p)
+        self.map_data = self.route.pop("map", None)
         if self.departure < local_now().replace(second=0, microsecond=0):
             self.issues.append("past")
         self.offers = scheduling.catalogue(self.p, self.stops, self.departure)
@@ -197,6 +198,7 @@ class Planner:
 
     def response(self):
         return {
+            "map": self.map_data,
             "preferences": self.p,
             "expenses": self.expenses,
             "offers": scheduling.options(self.offers),

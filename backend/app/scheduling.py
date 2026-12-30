@@ -37,9 +37,11 @@ def journey(p):
         if not point or not pub.visible(profile) or any(x["cid"] == cid for x in stops):
             problems.append("point")
             continue
+        fields = pub.public_fields(profile)
         points.append(point)
         stops.append(
-            {"cid": cid, "stop": key, "community": pub.public_fields(profile)["title"]}
+            {"cid": cid, "stop": key, "community": fields["title"],
+             "profile": {k: fields.get(k) for k in ("language", "title", "alt_title")}}
         )
     directory = {x["public_id"]: x for x in places()}
     a, b = directory.get(p["origin"]), directory.get(p["destination"])
@@ -53,16 +55,33 @@ def journey(p):
         extra = routing.extra(base, route["seconds"])
         if not routing.within(p["limit"], individual, extra, p["scope"]):
             problems.append("detour")
+        # Expose only approved route anchors. Do not include contacts, internal
+        # community IDs, private addresses or verification evidence.
+        anchors = [
+            {k: point[k] for k in ("name_en", "name_ne", "latitude", "longitude")}
+            for point in [a, *points, b]
+        ]
+        for anchor, stop in zip(anchors[1:-1], stops, strict=True):
+            anchor.update(stop=stop["stop"], profile=stop["profile"])
+        source = (
+            route.get("source", "controlled")
+            if routing.mode() == "demo"
+            else "openrouteservice"
+        )
         return (
             stops,
             {
+                "map": {
+                    "anchors": anchors,
+                    "geometry": route["geometry"],
+                    "boundaries": list(range(len(anchors)))
+                    if source == "controlled" else route.get("boundaries"),
+                },
                 "drive": routing.seconds(route["seconds"]),
                 "extra": routing.seconds(extra),
                 "largest": routing.seconds(max(individual)),
                 "legs": [(routing.seconds(x) + 59) // 60 for x in route["legs"]],
-                "source": route.get("source","controlled")
-                if routing.mode() == "demo"
-                else "openrouteservice",
+                "source": source,
             },
             problems,
         )
@@ -204,7 +223,9 @@ def schedule_items(p, departure, offers, route, inputs):
             if not offer["occupancy"]:
                 flags.append("occupancy")
             if (
-                q < offer["default"]
+                not offer["rooms"]
+                or not offer["beds"]
+                or q < offer["default"]
                 or q > offer["rooms"]
                 or p["travellers"] > offer["beds"]
             ):

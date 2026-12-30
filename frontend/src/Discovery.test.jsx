@@ -24,6 +24,8 @@ test('preserves only public IDs and journey settings for a fresh lookup',()=>{
 })
 test('nearest is a local public place and exact seconds stay visible',()=>{
   expect(nearest(places,{latitude:20.9,longitude:75})).toBe(places[1])
+  expect(duration(0,t)).toBe('0 min')
+  expect(duration(20,t)).toBe('20 sec')
   expect(duration(1201,t)).toBe('20 min 1 sec')
 })
 test('manual mode avoids requesting location again',()=>{

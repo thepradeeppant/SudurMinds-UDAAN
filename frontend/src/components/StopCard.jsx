@@ -24,7 +24,7 @@ export default function StopCard({number,item,focus,highlight,selected,update,ma
   return <article id={'stop-'+id} className={'stop-card '+(highlight===id?'highlight':'')}>
     {(item.community.image||item.community.illustration)&&<Picture item={item.community}/>}
     <div className="flex justify-between items-start gap-2 flex-wrap">
-      <h3><span className="place-number" aria-hidden="true">{number}</span><button type="button" aria-pressed={highlight===id} onClick={()=>focus(id)} lang={community.lang}>{index>=0&&(index+1)+'. '}{community.title}</button></h3>
+      <h3><span className="place-number" aria-hidden="true">{number}</span><button type="button" aria-pressed={highlight===id} onClick={()=>focus(id)} lang={community.lang}>{index>=0&&<span className="sr-only">{index+1}. </span>}{community.title}</button></h3>
       <strong className="extra">+{duration(item.individual,t)}</strong>
     </div>
     {item.community.illustration&&<p className="stop-intro" lang={community.lang}>{community.description}</p>}

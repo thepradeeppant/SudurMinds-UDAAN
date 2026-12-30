@@ -26,7 +26,10 @@ export default function CoordinatorInbox(){
         {Object.entries(states).map(([k,v])=><option value={k} key={k}>{t(...v)}</option>)}<option value="late">{t('Overdue','ढिलो')}</option></select></label>
       <label>{t('Type','प्रकार')}<select value={type} onChange={e=>choose(e.target.value)}><option value="">{t('All','सबै')}</option><option value="saved">{t('Itinerary','योजना')}</option><option value="group">{t('Group','समूह')}</option></select></label>
     </div>
-    {!results.length&&data?.parts&&<p>{t('No matching requests.','अनुरोध भेटिएन।')}</p>}
+    {!results.length&&data?.parts&&<div className="view-empty">
+      <p role="status">{parts.length?t('No matching requests.','अनुरोध भेटिएन।'):t('New requests for your community will appear here.','तपाईंको समुदायका नयाँ अनुरोध यहाँ देखिनेछन्।')}</p>
+      {(query||state||type)&&<button className="text-link" onClick={()=>{search('');set('');choose('')}}>{t('Clear filters','फिल्टर हटाउनुहोस्')}</button>}
+    </div>}
     {results.map(p=><article key={p.id} className="rq-box">
       <div className="row"><Link className="text-link" to={inboxPath(p.id)}>{p.reference} →</Link><RequestStatus part={p}/></div>
       <p>{p.community} · {p.date} · {p.guests} {t('travellers','यात्री')} {p.overdue&&t('· Overdue','· ढिलो')}</p>

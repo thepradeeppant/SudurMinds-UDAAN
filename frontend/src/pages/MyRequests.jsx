@@ -16,7 +16,10 @@ export default function MyRequests(){
     <Link className="text-link" to="/itineraries">{t('Request from a saved itinerary','योजनाबाट अनुरोध गर्नुहोस्')} →</Link>
     <div className="rq-tabs">{[t('All','सबै'),t('Action needed','काम बाँकी'),t('Active','सक्रिय'),t('Closed','बन्द')].map((x,i)=><button key={i} aria-pressed={filter===i} onClick={()=>set(i)}>{x}</button>)}</div>
     <Status data={data}/>
-    {!results?.length&&data?.requests&&<p>{t('No requests in this view.','यहाँ कुनै अनुरोध छैन।')}</p>}
+    {!results?.length&&data?.requests&&<div className="view-empty">
+      <p role="status">{data.requests.length?t('No requests in this view.','यहाँ कुनै अनुरोध छैन।'):t('Start with a saved itinerary or send a group request. Quotes and updates will appear here.','सुरक्षित योजना वा समूह अनुरोधबाट सुरु गर्नुहोस्। प्रस्ताव र परिवर्तन यहाँ देखिनेछन्।')}</p>
+      {filter!==0&&<button className="text-link" onClick={()=>set(0)}>{t('Show all requests','सबै अनुरोध देखाउनुहोस्')}</button>}
+    </div>}
     {results?.map(r=><article className="rq-box" key={r.id}>
       <div className="row"><Link className="text-link" to={requestPath(r.id)}>{r.reference} →</Link>
         <strong>{r.total==null?t('Needs a quote','प्रस्ताव चाहिन्छ'):money(r.total)}</strong></div>

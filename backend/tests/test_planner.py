@@ -24,6 +24,17 @@ def test_no_unverified_route(trip):
     r = c.api("planner/generate", **p)
     assert not r["plans"] and "routing" in r["reasons"]
     assert r["partial"]["drive"] is None
+    assert r["map"] is None
+
+
+def test_missing_stay_capacity_blocks_instead_of_crashing(trip):
+    from backend.app.db import execute, get_db
+
+    c, payload = trip
+    with get_db():
+        execute("UPDATE listings SET content=json_remove(content,'$.rooms','$.beds') WHERE category='stay'")
+    result = c.api("planner/recalculate", **payload)
+    assert "rooms" in result["plan"]["issues"]
 
 
 def test_inputs(trip):

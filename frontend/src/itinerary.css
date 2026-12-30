@@ -1,4 +1,19 @@
 .trip {max-width:1180px}
+.trip-heading {display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap}
+.trip-days fieldset {min-width:0}
+.day-map {padding:.75rem;margin-bottom:1.1rem;min-width:0;background:#fffef9;border:1px solid #d5dfd2;border-radius:14px}
+.day-map .route-canvas.leaflet-container {height:clamp(270px,35vh,365px)}
+.day-map .map-caption,.day-map p {color:#466055;font-size:.83rem;line-height:1.5}
+.day-map p {padding-inline:.4rem}
+.day-map .map-caption {gap:.4rem;padding-inline:.35rem}
+.visit-list {display:grid;gap:.3rem;margin:.65rem 0 .45rem}
+.visit-list button {display:flex;gap:.45rem .65rem;align-items:center;text-align:left;flex-wrap:wrap;padding:.5rem .65rem;border-radius:7px;line-height:1.4;font-size:.92rem}
+.visit-list button:hover {background:#eff4eb}
+.visit-list button[aria-pressed=true] {background:#f9ecdd}
+.visit-list [aria-pressed=true] .place-number {background:#ab4017}
+.visit-list b {flex:1 1 9rem;font-weight:600}
+.visit-list span:last-child {margin-left:auto;font-size:.86rem;font-variant-numeric:tabular-nums}
+.trip .day-switch {z-index:2}
 .market.trip h1 {font-size:var(--title-size);margin:.1em 0 .22em}
 .trip p,.corridor p {line-height:1.6;margin:.35rem 0}
 .trip [role=alert] {color:#802d11}
@@ -48,8 +63,6 @@
 .trip dd {font-weight:650}
 .impact-box,.save-box {margin-top:1rem}
 .impact-box {background:#eaf1df}
-.spend-bar {height:10px;border-radius:8px;overflow:hidden;background:#ccd7bf;margin:.7rem 0}
-.spend-bar span {display:block;background:#23634d;height:100%}
 .save-box button {margin-top:.7rem;width:100%}
 .event {padding-left:1.35rem;border-left:2px dashed #b7cbbe;position:relative}
 .event::before {content:'';position:absolute;top:4.4rem;left:-.5rem;background:#bd5127;width:.9rem;height:.9rem;border-radius:50%;box-shadow:0 0 0 4px #fcf9f0}
@@ -135,8 +148,8 @@
   .trip-layout {display:flex;flex-direction:column}
   .trip-layout>* {width:100%;min-width:0}
   .trip-layout .trip-aside {display:contents}
-  .trip-layout>div {display:contents}
-  .cost-box {order:-1;width:100%}
+  .trip-layout>div:not(.trip-days) {display:contents}
+  .cost-box {width:100%}
   .impact-box,.save-box {width:100%}
 }
 @media(max-width:375px) {

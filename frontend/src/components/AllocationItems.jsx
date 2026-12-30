@@ -12,7 +12,7 @@ export default function AllocationItems({data:d,op}){
     const shares=[...d.held,...(d.plan?.lines||[])].filter(y=>y.position===x.position)
     const count=assigned(shares,x.position)
     const specs=d.specifications.filter(s=>s.unit===x.unit&&s.category===x.category)
-    return <section className="rq-box" key={x.position}>
+    return <section className="rq-box" id={'item-'+x.position} tabIndex={-1} key={x.position}>
       <div className="row"><h2>{x.title}</h2><strong>{count} / {x.quantity}</strong></div>
       <progress aria-label={x.title} max={x.quantity} value={count}/>
       <p>{x.date} · {time(x.start)} – {time(x.end)} · {money(x.cost)}</p>

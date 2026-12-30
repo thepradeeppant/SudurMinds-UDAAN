@@ -17,7 +17,8 @@ export default function SavedItineraries(){
   return <><h1>{t('My itineraries','मेरा यात्रा योजना')}</h1>
     <Status data={data}/>
     {failed&&<p role="alert">{t('Unable to delete. Reload and retry.','हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।')}</p>}
-    {data&&<p>{data.itineraries?.length} / 10 · {t('Saved until 90 days after each trip.','यात्रापछि ९० दिनसम्म सुरक्षित।')}</p>}
+    {data?.itineraries&&<p>{data.itineraries.length} / 10 · {t('Saved until 90 days after each trip.','यात्रापछि ९० दिनसम्म सुरक्षित।')}</p>}
+    {data?.itineraries?.length===0&&<p role="status" className="view-empty">{t('Choose a route and save your itinerary to review costs or request a booking here.','मार्ग रोजेर योजना राख्नुहोस्। यहाँ खर्च हेर्न र बुकिङ अनुरोध गर्न सकिन्छ।')}</p>}
     {data?.itineraries?.map(x=><article className="empty" key={x.public_id}>
       <h2><Link className="text-link" to={path(x.public_id)}>{x.name}</Link></h2>
       <p>{x.start_day} – {x.end_day} · {x.travellers} {t('travellers','यात्री')}</p>

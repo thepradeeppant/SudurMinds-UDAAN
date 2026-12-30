@@ -1,65 +1,102 @@
-# Sajha Yatra
+# Sajha Yatra · साझा यात्रा
 
-Hackathon UDAAN · ST04
+**Hackathon UDAAN · ST04** — Strengthening community-based tourism in Nepal
 
-If you're travelling from one town to another in Nepal and have an hour to spare, where could you stop along the way?
+[Run locally](#run-it-locally) · [Load the demo](#try-the-local-demo) · [Explore the architecture](#architecture) · [Run the tests](#run-the-tests) · [Pilot brief](docs/pilot-brief.md)
 
-We want to help travellers find nearby communities, see what people make or grow there, and plan stops around their interests and time. We'd also like local sellers to be able to put orders together so a traveller can pick everything up at one stop.
+![Explore Nepal, one community at a time. Sajha Yatra's illustrated home screen](presentation/screenshots/sajha-yatra.jpg)
 
-## Try a route in Sudurpashchim
+A traveller heading from Dhangadhi to Ghodaghodi Lake might have time for a weaving workshop or a meal along the way. How can they find the people offering those experiences? And if a group wants 20 handmade bags, how can three small workshops fulfil the order together?
 
-Open [Plan a route](http://127.0.0.1:5173/plan) and type a place or district in **From** and **To** in English or नेपाली. Choose a suggestion with a tap or the arrow keys and Enter. Or preview **Dhangadhi → Ghodaghodi Lake** under **Suggested drives**. Numbered pins on the local street map match the community cards. Stops are approximate and prices are examples. The directory covers 122 mapped places across all nine districts, including 45 featured places and 18 suggested drives.
+Sajha Yatra connects route planning with a community marketplace. Travellers pick stops, compare plans and send requests. A coordinator shares work among willing providers, including people who prefer to respond offline. Providers can sell products or lead activities without operating a homestay.
 
-Development shows a road preview without partner records. The optional demo adds fictional hosts and lets you **Build a sample day**. Distances and driving times come from a local road model. Routes end at nearby road points, sometimes hundreds of metres from a landmark. Traffic, closures, turn restrictions, terrain and access to entrances need local checks. Please don't use the preview for navigation.
+> **Local hackathon MVP.** The regional preview covers 122 mapped places across all nine districts of Sudurpashchim. The separate demo has 43 fictional communities, 173 providers and 344 listings. Prices and schedules are examples. Partner consent, road access, field testing and live deployment are still pending. No real payments are processed.
 
-In demo mode, choose **Add stop** for Chaumala and Masuriya, then **Create itinerary**. Check the order, set a group or per-person budget and enter extra costs for the whole trip. Use **Fill blanks with demo costs** for a quick example. A blank charge stays unknown. Compare the stops, open a plan and remove an activity to see the day and trip totals change.
+## Three journeys to try
 
-## What you can try
+### 1. Plan a day with two communities
 
-Browse communities and search for meals, stays, guides, cultural activities, farm visits, workshops and local products in English or नेपाली. An artisan can offer a workshop and sell a basket without hosting overnight guests.
+Open **Plan a route → Suggested drives** in the [seeded demo](#try-the-local-demo). Preview **Dhangadhi → Ghodaghodi Lake**, add **Chaumala** and **Masuriya**, then choose **Create itinerary**. Set two travellers, fill the demo costs and generate alternatives.
 
-Providers can manage their own listings or authorize a local coordinator to help. A second person checks each submission before it goes public.
+![The interactive day map for Chaumala and Masuriya alongside the group budget](presentation/screenshots/itinerary.jpg)
 
-Choose up to three communities along a route and plan a trip of one to three days. Compare the cost, the experiences and how much of your spending could go to local providers. Save a plan and send each community its part of your request.
+Select a day, then a numbered marker or its matching list entry. Compare the daily costs, edit an activity and download the PDF in English or नेपाली. The browser generates the PDF locally. Sign in to save a plan and request a booking. Saving alone reserves nothing.
 
-For a group, ask one community for a mix of services and products. You can check a quote, ask for changes or cancel from **My requests**. Once you agree, the coordinator can split work across willing providers and place temporary holds.
+[See the route map](presentation/screenshots/route.jpg) · [See projected spending](presentation/screenshots/impact.jpg)
 
-Providers can accept or decline each assignment. A coordinator can record an authorized reply from someone who works offline. When everyone agrees, the traveller reviews the final price, times and community rules before confirming. The app tracks services, pickup and feedback.
+### 2. Split one order across six providers
 
-After delivery, the team can record a payment and check how much each provider received. Reports keep projected spending, verified payments and refunds separate. The demo uses fictional records. No money moves through the app.
+In **Group request**, use the fictional group of 20. After the traveller accepts the quote, the coordinator can match the items and preview each provider’s share.
 
-## Stack
+| Request | Proposed split | Amount |
+| --- | --- | ---: |
+| 20 lunches at NPR 350 | Two kitchens prepare 12 and 8 | NPR 7,000 |
+| 20 handmade bags at NPR 500 | Three artisans supply 8, 7 and 5 | NPR 10,000 |
+| One group guide | One flat fee | NPR 2,000 |
+| **Total** | **NPR 950 per person** | **NPR 19,000** |
+
+![Coordinator proposal with six providers, individual quantities and estimated amounts](presentation/screenshots/allocation.jpg)
+
+If Artisan C withdraws, five bags remain unassigned. The coordinator can keep the unaffected shares and recalculate when Artisan D becomes available. The traveller reviews the final terms and community rules before confirmation. [Try the full request](#try-a-request).
+
+### 3. See who benefits
+
+In the itinerary pictured above, NPR 1,380 of the NPR 2,380 estimate goes to local listings. The NPR 1,000 transport estimate is unclassified. The spending preview counts only known costs and makes no claim about income.
+
+For a completed order, open **Earnings & impact** and find `DEMO-20`. Compare service totals, verified receipts, refunds and distributions to providers. Distinct households are counted separately from providers. [Follow the payment example](#check-where-the-money-went).
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[React + Tailwind CSS] <--> B[Flask] <--> C[(SQLite)]
+    T[Traveller] --> UI
+    P[Provider] --> UI
+    C[Coordinator] --> UI
+    UI[React and Tailwind CSS] -->|Same-origin API| API[Flask]
+    UI --> Map[Leaflet and local map]
+    UI --> PDF[Browser PDF export]
+    API --> Plan[Routes and itineraries]
+    API --> Work[Marketplace and allocation]
+    API --> Impact[Receipts and reporting]
+    Plan --> Roads[Regional road data]
+    Plan --> DB[(SQLite)]
+    Work --> DB
+    Impact --> DB
 ```
 
-## Run the tests
+<details>
+<summary>How a booking reaches an earnings report</summary>
 
-After the local setup below, activate the root virtual environment with `.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on Linux. Run from the repository root. Keep the browser test ports 5011 and 5174 free.
+These are selected relationships from the [SQLite migrations](backend/migrations/). A booking can originate from a saved itinerary or a custom request. Each community sees its own part. A proposed assignment must progress through reservation and service delivery before it can contribute to recorded earnings.
 
-```sh
-python -m pip install -r backend/requirements-dev.txt
-python -m pytest -q backend/tests
-cd frontend
-npx playwright install chromium
-npm run lint
-npm test
-npm run build
-npm run test:e2e
+```mermaid
+erDiagram
+    users ||--o{ itineraries : saves
+    users ||--o{ booking_requests : submits
+    itineraries |o--o{ booking_requests : informs
+    booking_requests ||--|{ request_parts : contains
+    communities ||--o{ request_parts : receives
+    request_parts ||--o| allocations : has
+    allocations ||--o{ allocation_revisions : records
+    allocation_revisions ||--o{ allocation_assignments : proposes
+    providers ||--o{ listings : offers
+    listings ||--o{ allocation_assignments : supplies
+    allocation_assignments ||--o| reservations : holds
+    reservations ||--o| workflow_items : tracks
+    workflow_items |o--o| earning_items : contributes
+    earning_items ||--o{ financial_allocations : receives
+    financial_entries ||--o{ financial_allocations : distributes
 ```
 
-The suites use disposable fixtures. No partner data, demo sign-in or live payment service is needed.
+</details>
 
-| Journey | Where to check |
+| Directory | Contents |
 | --- | --- |
-| Route search, community selection and maps | [Regional browser test](frontend/tests/regional.spec.js) |
-| Pricing, itinerary edits and saved plans | [Planner tests](backend/tests/test_planner.py) · [Itinerary browser test](frontend/tests/itinerary.spec.js) |
-| Individual booking and 20-bag reassignment through settlement | [End-to-end API tests](backend/tests/test_release.py) |
-| Privacy and financial reporting | [Report access](backend/tests/test_report_privacy.py) · [Reconciliation](backend/tests/test_reconciliation.py) |
-
-The [pilot brief](docs/pilot-brief.md) describes the roles, data flows and limits of the demonstration.
+| [frontend](frontend/) | React pages, components, translations, services and browser tests |
+| [backend](backend/) | Flask API, domain logic, migrations and test fixtures |
+| [data](data/processed/sudurpashchim/) | Processed public roads, places and attribution |
+| [research](research/) · [docs](docs/pilot-brief.md) | Background reading and pilot boundaries |
+| [presentation](presentation/screenshots/) · [deploy](deploy/) | Local screenshots and hosting templates |
 
 ## Run it locally
 
@@ -118,9 +155,13 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
-On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. The first seed creates three fictional communities, six offerings and unique local sign-ins. The optional second seed adds eleven examples for the itinerary planner. Run each seed only once. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
+On Linux, use `export APP_ENV=demo SQLITE_DATABASE_PATH=instance/demo.sqlite3` and `.venv/bin/python`. The first seed creates three fictional communities, six offerings and unique local sign-ins. The second seed adds eleven examples for the itinerary planner. For the full regional demo run all seven seeds once, in the order shown. Save all codes and passwords privately. Open [Explore](http://127.0.0.1:5173/explore) and search for **bamboo**. No login is needed to browse.
 
 The last seed adds 40 fictional host groups, 160 providers and 320 offers across nine districts. It needs the preceding seeds. The full demo has 43 communities and 344 offerings, including the three controlled examples. Check the sample day's transport, entry fees and taxes before using the planner.
+
+### Explore the region
+
+Search **From** and **To** by place or district in English or नेपाली. Use the arrow keys and Enter or select a suggestion. The directory includes 45 featured places and 18 suggested drives. Local road estimates omit live traffic and closures. A route can end hundreds of metres from a landmark. Verify entrances and access locally before travelling.
 
 In **Communities**, try searching for **ढिक्री**, **allo** or **paper**. Select a district and open a card to see two short readings under **Around the district**. The [regional guide](backend/app/demo_guides.py) links to public sources. The [host names and menus](backend/app/demo_stops.py), service times, prices and shared meeting points are fictional. No listing implies a real partnership, booking or park permit.
 
@@ -143,7 +184,7 @@ The fictional itinerary uses controlled times. If an old demo lacks route data, 
 
 ### Share the work
 
-After the traveller accepts the quote, reopen the request as coordinator. Choose **Collective allocation**, check each item against its specification and select **Match**. **Generate proposal** shows two kitchens, three artisans and one guide sharing NPR 19,000. Each provider can opt in or pause.
+After the traveller accepts the quote, reopen the request as coordinator. Choose **Collective allocation**, check each item against its specification and select **Match**. **Generate proposal** shows two kitchens, three artisans and one guide sharing NPR 19,000. Select an item in **How the order is shared** to check availability and rotation under **Why these providers?** Each provider can opt in or pause.
 
 To try a shortage, open **Coordination**, pause Artisan C and recalculate. Five bags are missing. Hold the available portion, resume Artisan D and recalculate again. The other shares stay in place. **Approve and hold** protects capacity for up to 24 hours, subject to the service cutoff. The amounts are estimates until work is agreed and completed.
 
@@ -195,7 +236,38 @@ To return to development, stop Flask with **Ctrl+C**, close the demo terminal an
 
 The Flask commands `db-status`, `db-backup` and `cleanup-expired` check the migration version, take a local snapshot and remove expired records respectively. Run cleanup daily while the demo is active. Backups in `backend/instance/backups/` contain private data. Keep them outside Git.
 
-**Team** — Pradeep Pant, Riya Joshi, and Bikash Tharu
+## Run the tests
+
+After local setup, activate the root virtual environment with `.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on Linux. Run from the repository root. Keep the browser test ports 5011 and 5174 free.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+python -m pip check
+python -m ruff check backend
+python -m pytest -q backend/tests
+cd frontend
+npx playwright install chromium
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+The suites use disposable fixtures. No partner data, demo sign-in or live payment service is needed.
+
+| Journey | Where to check |
+| --- | --- |
+| Route search, community selection and maps | [Regional browser test](frontend/tests/regional.spec.js) |
+| Pricing, day maps, bilingual PDF export and saved plans | [Planner tests](backend/tests/test_planner.py) · [Itinerary browser test](frontend/tests/itinerary.spec.js) |
+| Individual booking and 20-bag reassignment through settlement | [End-to-end API tests](backend/tests/test_release.py) |
+| Six proposed shares and the five-bag shortage | [Allocation browser tests](frontend/tests/allocation.spec.js) · [Provider responses](frontend/tests/workflows.spec.js) |
+| Privacy and financial reporting | [Report access](backend/tests/test_report_privacy.py) · [Reconciliation](backend/tests/test_reconciliation.py) |
+
+The [pilot brief](docs/pilot-brief.md) describes the roles, data flows and limits of the demonstration.
+
+## Team
+
+Pradeep Pant · Riya Joshi · Bikash Tharu
 
 ## Sources and licence
 

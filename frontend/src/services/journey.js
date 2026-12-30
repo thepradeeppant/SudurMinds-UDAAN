@@ -37,6 +37,7 @@ export function nearest(places,coords){
   return [...places].sort((a,b)=>distance(a)-distance(b))[0]
 }
 export function duration(seconds,t){
+  if(seconds>0&&seconds<60)return seconds+t(' sec',' सेकेन्ड')
   const s=seconds%60
   return Math.floor(seconds/60)+t(' min',' मिनेट')+(s?' '+s+t(' sec',' सेकेन्ड'):'')
 }

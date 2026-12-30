@@ -72,6 +72,7 @@ def road(points):
     distance = 0
     shapes = read("routes")["geometry"]
     geometry = []
+    boundaries = [0]
     for a, b in pairwise(ids):
         ms, length, path = leg(a, b)
         legs.append(Decimal(ms) / 1000)
@@ -81,12 +82,14 @@ def road(points):
             if i < 0:
                 line = line[::-1]
             geometry.extend(line[1:] if geometry else line)
+        boundaries.append(max(0, len(geometry) - 1))
     return {
         "source": "osm-local",
         "seconds": sum(legs),
         "legs": legs,
         "meters": round(distance),
         "geometry": geometry,
+        "boundaries": boundaries,
     }
 
 

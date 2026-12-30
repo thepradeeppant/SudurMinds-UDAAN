@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {lazy,Suspense,useState,useEffect} from 'react'
 import {Link,Navigate,useNavigate,useParams} from 'react-router'
 import {useAccount,useResource} from '../services/auth'
 import {entries,requestPlan,money} from '../services/planner'
@@ -7,6 +7,9 @@ import BudgetSummary from '../components/BudgetSummary'
 import DayTimeline from '../components/DayTimeline'
 import PlanConflicts from '../components/PlanConflicts'
 import {Status} from '../components/Forms'
+import DownloadItinerary from '../components/DownloadItinerary'
+
+const DayMap=lazy(()=>import('../components/DayMap'))
 
 function Editor({initial}){
   const {t,user,setDraft}=useAccount()
@@ -51,7 +54,10 @@ function Editor({initial}){
   const lockedMissing=data.missing_count>0
   return <main className="frame market trip">
     <Link className="text-link" to={id?'/itineraries':'/itinerary'}>← {id?t('My itineraries','मेरा योजना'):t('Change preferences','प्राथमिकता बदल्नुहोस्')}</Link>
-    <h1>{id?data.name:t('Your itinerary','तपाईंको यात्रा')}</h1>
+    <div className="trip-heading">
+      <h1>{id?data.name:t('Your itinerary','तपाईंको यात्रा')}</h1>
+      <DownloadItinerary data={data} disabled={busy}/>
+    </div>
     {data.demo&&<p className="demo-note">{t('Practice itinerary · Driving times are illustrative estimates.','अभ्यास यात्रा · यात्रा समय अनुमानित हो।')}</p>}
     <p>{p.departure.replace('T',' · ')} · {t('Nepal time','नेपाल समय')} · {p.days} {t(p.days===1?'day':'days','दिन')} · {p.travellers} {t(p.travellers===1?'traveller':'travellers','यात्री')}</p>
     {!id&&data.plans?.length>0&&<Link className="text-link" to="/itinerary/compare">{t('Compare alternatives','विकल्प तुलना')}</Link>}
@@ -68,10 +74,14 @@ function Editor({initial}){
     <div role="status">{busy?t('Checking your plan…','योजना जाँच्दै…'):!plan.issues.length&&!data.changed?t('Ready to review','समीक्षाका लागि तयार'):''}</div>
     {error&&<p role="alert">{error}</p>}
     <div className="trip-layout">
-      <fieldset disabled={busy||expired} className="trip-days">
+      <div className="trip-days">
         {p.days>1&&<div className="day-switch">
           {Array.from({length:p.days},(_,i)=><button key={i} aria-pressed={day===i+1} onClick={()=>show(i+1)}>{t('Day','दिन')} {i+1}</button>)}
         </div>}
+        <Suspense fallback={<p>{t('Loading map…','नक्सा खुल्दै छ…')}</p>}>
+          <DayMap key={day} data={data} day={day}/>
+        </Suspense>
+        <fieldset disabled={busy||expired}>
         <DayTimeline key={day} {...{data,day,update}}/>
         <button className="secondary" onClick={regenerate}>{t('Regenerate unlocked items','खुला सेवा फेरि मिलाउनुहोस्')}</button>
         {options&&<section className="empty">
@@ -81,6 +91,7 @@ function Editor({initial}){
           <button className="secondary" onClick={()=>compare(null)}>{t('Keep current plan','हालको योजना राख्नुहोस्')}</button>
         </section>}
       </fieldset>
+      </div>
       <div>
         <BudgetSummary data={data}/>
         {id&&!expired&&!data.changed&&!plan.issues.length&&<Link className="secondary mt-3" to={'/bookings/review/'+id}>{t('Review saved trip for booking','बुकिङका लागि सुरक्षित यात्रा जाँच्नुहोस्')}</Link>}

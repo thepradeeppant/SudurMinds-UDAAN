@@ -16,39 +16,40 @@ import Profile from './pages/Profile'
 import Security from './pages/Security'
 import Memberships from './pages/Memberships'
 import Provider from './pages/Provider'
-import Coordinator from './pages/Coordinator'
-import Administration from './pages/Administration'
-import Audit from './pages/Audit'
 import Explore from './pages/Explore'
 import Communities from './pages/Communities'
 import Community from './pages/Community'
 import Listing from './pages/Listing'
-import ManageCommunity from './pages/ManageCommunity'
-import ManageListings from './pages/ManageListings'
-import ReviewQueue from './pages/ReviewQueue'
-import ImportPreview from './pages/ImportPreview'
 import './journey.css'
-import MeetingPoints from './pages/MeetingPoints'
-import ItineraryPreferences from './pages/ItineraryPreferences'
-import CompareItineraries from './pages/CompareItineraries'
-import ItineraryEditor from './pages/ItineraryEditor'
 import SavedItineraries from './pages/SavedItineraries'
-import BookingReview from './pages/BookingReview'
-import CustomRequest from './pages/CustomRequest'
 import MyRequests from './pages/MyRequests'
 import RequestDetails from './pages/RequestDetails'
-import CoordinatorInbox from './pages/CoordinatorInbox'
-import CoordinatorRequest from './pages/CoordinatorRequest'
-import QuoteEditor from './pages/QuoteEditor'
 import Notifications from './pages/Notifications'
 import './itinerary.css'
 import './requests.css'
-import AllocationWorkspace from './pages/AllocationWorkspace'
-import AllocationHistory from './pages/AllocationHistory'
-import CollectiveParticipation from './pages/CollectiveParticipation'
-import RotationSettings from './pages/RotationSettings'
-import OfferingSpecifications from './pages/OfferingSpecifications'
 import './allocation.css'
+import './workflows.css'
+const Coordinator=lazy(()=>import('./pages/Coordinator'))
+const Administration=lazy(()=>import('./pages/Administration'))
+const Audit=lazy(()=>import('./pages/Audit'))
+const ManageCommunity=lazy(()=>import('./pages/ManageCommunity'))
+const ManageListings=lazy(()=>import('./pages/ManageListings'))
+const ReviewQueue=lazy(()=>import('./pages/ReviewQueue'))
+const ImportPreview=lazy(()=>import('./pages/ImportPreview'))
+const MeetingPoints=lazy(()=>import('./pages/MeetingPoints'))
+const ItineraryPreferences=lazy(()=>import('./pages/ItineraryPreferences'))
+const CompareItineraries=lazy(()=>import('./pages/CompareItineraries'))
+const ItineraryEditor=lazy(()=>import('./pages/ItineraryEditor'))
+const BookingReview=lazy(()=>import('./pages/BookingReview'))
+const CustomRequest=lazy(()=>import('./pages/CustomRequest'))
+const CoordinatorInbox=lazy(()=>import('./pages/CoordinatorInbox'))
+const CoordinatorRequest=lazy(()=>import('./pages/CoordinatorRequest'))
+const QuoteEditor=lazy(()=>import('./pages/QuoteEditor'))
+const AllocationWorkspace=lazy(()=>import('./pages/AllocationWorkspace'))
+const AllocationHistory=lazy(()=>import('./pages/AllocationHistory'))
+const CollectiveParticipation=lazy(()=>import('./pages/CollectiveParticipation'))
+const RotationSettings=lazy(()=>import('./pages/RotationSettings'))
+const OfferingSpecifications=lazy(()=>import('./pages/OfferingSpecifications'))
 const PlanRoute=lazy(()=>import('./pages/PlanRoute'))
 const MyTrips=lazy(()=>import('./pages/MyTrips'))
 const EarningsDashboard=lazy(()=>import('./pages/EarningsDashboard'))
@@ -63,7 +64,6 @@ const TripDetails=lazy(()=>import('./pages/TripDetails'))
 const AssignmentDetails=lazy(()=>import('./pages/AssignmentDetails'))
 const Disputes=lazy(()=>import('./pages/Disputes'))
 const FeedbackModeration=lazy(()=>import('./pages/FeedbackModeration'))
-import './workflows.css'
 
 function Footer({ text, user, t }) {
   const {pathname} = useLocation()
@@ -116,7 +116,7 @@ export default function App() {
   return <BrowserRouter><AccountContext.Provider value={{user,setUser,update,revision,text,t,language,setLanguage,draft,setDraft}}>
     <div className="shell flex min-h-svh flex-col" lang={language}>
       <Header />
-      <Suspense fallback={<p className="frame" role="status">{t('Loading…','लोड हुँदै छ…')}</p>}><Routes>
+      <Suspense fallback={<p className="frame load-state" role="status">{t('Loading…','लोड हुँदै छ…')}</p>}><Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/plan" element={<PlanRoute/>}/>
         <Route path="/itinerary" element={<ItineraryPreferences/>}/>

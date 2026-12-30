@@ -6,6 +6,7 @@ import {path,useAllocation} from '../services/allocations'
 import {Status} from '../components/Forms'
 import AllocationItems from '../components/AllocationItems'
 import AllocationSummary from '../components/AllocationSummary'
+import AllocationBreakdown from '../components/AllocationBreakdown'
 import ShortageNotice from '../components/ShortageNotice'
 
 export default function AllocationWorkspace(){
@@ -34,6 +35,7 @@ export default function AllocationWorkspace(){
     {[d.terms.diet,d.terms.access,d.terms.instructions].filter(Boolean).map((v,i)=><p key={i}>{v}</p>)}
     {!d.policy&&<p role="alert">{t('An approved rotation policy is required.','स्वीकृत पालो नीति आवश्यक छ।')}</p>}
     <ShortageNotice data={d}/>
+    <AllocationBreakdown data={d}/>
     {d.overrides.map(x=><div className="rq-note" key={x.id}>
       <p>{t('Pending independent review','स्वतन्त्र समीक्षा बाँकी')} · {x.note}</p>
       <p>{d.items.find(i=>i.position===x.change.position)?.title} · {d.plan?.items.find(i=>i.position===x.change.position)?.choices.find(c=>c.listing===x.change.listing)?.name} × {x.change.quantity}</p>
