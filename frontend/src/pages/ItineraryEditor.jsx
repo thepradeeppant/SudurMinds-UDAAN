@@ -83,6 +83,7 @@ function Editor({initial}){
       </fieldset>
       <div>
         <BudgetSummary data={data}/>
+        {id&&!expired&&!data.changed&&!plan.issues.length&&<Link className="secondary mt-3" to={'/bookings/review/'+id}>{t('Review saved trip for booking','बुकिङका लागि सुरक्षित यात्रा जाँच्नुहोस्')}</Link>}
         {user&&!expired?<form className="save-box" onSubmit={e=>{e.preventDefault();save()}}>
           <label>{t('Trip name','यात्राको नाम')}<input value={name} maxLength={80} required onChange={e=>setName(e.target.value)}/></label>
           <button className="primary" disabled={busy}>{data.changed?t('Acknowledge changes and save','स्वीकार गरी राख्नुहोस्'):plan.issues.length?t('Save incomplete draft','अपूर्ण मस्यौदा राख्नुहोस्'):t('Save itinerary','योजना राख्नुहोस्')}</button>

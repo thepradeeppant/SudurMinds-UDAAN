@@ -302,10 +302,18 @@ def register_commands(app):
         seed()
         click.echo("Fictional itinerary examples added.")
 
+    @app.cli.command("seed-booking-demo")
+    def seed_booking():
+        from .demo_bookings import seed
+
+        seed()
+        click.echo("Fictional group request available for review.")
+
     @app.cli.command("cleanup-expired")
     def cleanup():
         day = 86400
         with get_db():
+            execute("DELETE FROM booking_requests WHERE closed_at<=?", now() - 180 * day)
             execute("DELETE FROM itineraries WHERE expires_at<=?", now())
             execute(
                 "DELETE FROM sessions WHERE expires_at<=? OR revoked_at<=? OR last_seen<=?",

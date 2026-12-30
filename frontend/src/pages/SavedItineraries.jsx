@@ -24,6 +24,7 @@ export default function SavedItineraries(){
       <p>{t(...modes[x.mode])} · {money(x.total)} / {money(x.budget)}</p>
       <p>{dateTime(x.updated_at*1000,language)} · {x.issues.includes('past')?t('Past trip','बितेको यात्रा'):x.changed?t('Changes detected','परिवर्तन भेटियो'):x.issues.length?t('Incomplete','अपूर्ण'):t('Ready to review','समीक्षाका लागि तयार')}</p>
       <div className="row"><Link className="secondary" to={path(x.public_id)}>{t('Open and revalidate','खोलेर जाँच्नुहोस्')}</Link>
+        <Link className="primary" to={'/bookings/review/'+x.public_id}>{t('Booking review','बुकिङ समीक्षा')}</Link>
         <button className="text-link" onClick={()=>remove(x)}>{t('Delete','हटाउनुहोस्')}</button></div>
     </article>)}
     <Link className="text-link" to="/plan">{t('Plan a route','मार्ग बनाउनुहोस्')} →</Link>

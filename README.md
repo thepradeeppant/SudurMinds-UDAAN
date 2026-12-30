@@ -12,7 +12,9 @@ Browse communities and search for meals, stays, guides, cultural activities, far
 
 Providers can manage their own listings or authorize a local coordinator to help. A second person checks each submission before it goes public.
 
-Choose up to three communities along a route and plan a trip of one to three days. Compare the cost, the experiences and how much of your spending could go to local providers. You can change the schedule and save a plan to check again later. Bookings and orders are still ahead of us.
+Choose up to three communities along a route and plan a trip of one to three days. Compare the cost, the experiences and how much of your spending could go to local providers. Save a plan and send each community its part of your request.
+
+For a group, ask one community for a mix of services and products. You can check a quote, ask for changes or cancel from **My requests**. Agreeing to the terms leaves the request awaiting allocation. Nothing is reserved or charged.
 
 ## Stack
 
@@ -59,7 +61,7 @@ To check recovery, stop Flask while the page is open. Wait for the connection er
 
 Create a traveller account with an email or phone and a password of at least eight characters. Save your recovery codes privately. The local pilot sends no email or SMS and leaves contact details unverified.
 
-## Try the marketplace, route and itinerary demo
+## Try the local demo
 
 Development starts empty. For a separate demo, stop Flask and open a new PowerShell terminal at the root. Keep Vite running. Use the first two lines whenever starting a demo session. Run the administrator and seed commands once on a fresh demo database.
 
@@ -70,6 +72,7 @@ $env:SQLITE_DATABASE_PATH = "instance/demo.sqlite3"
 .\.venv\Scripts\python.exe -m flask --app backend.app create-admin
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app seed-itinerary-demo
+.\.venv\Scripts\python.exe -m flask --app backend.app seed-booking-demo
 .\.venv\Scripts\python.exe -m flask --app backend.app run
 ```
 
@@ -82,6 +85,13 @@ Open [Itinerary](http://127.0.0.1:5173/itinerary) and select **Open sample itine
 To plan your own trip, select a stop and choose **Create itinerary**. Enter your total or per-person budget. Leave unknown costs blank and use zero only for charges already included or inapplicable. Try **Budget Friendly**, **Best Experience** and **Community Impact**. Plans that win multiple modes appear once.
 
 The fictional itinerary uses controlled times. If an old demo lacks route data, preserve it and use a fresh path ending in `demo.sqlite3`. Development opens in browse mode with a separate public road comparison.
+
+### Try a request
+
+1. Sign in as the demo traveller for community A. Save the sample itinerary and open **Booking review**. The outside wildlife visit stays separate, leaving NPR 3,250 for Reed Valley.
+2. The last seed enables the fictional **Group request** example. Choose **Use fictional group of 20**. Lunches cost NPR 7,000, bags cost NPR 10,000 and the guide charges NPR 2,000 for the group. Review the pickup window and send the request.
+3. In a separate browser profile, sign in as the demo coordinator for A. Open **Coordinator inbox**, find the same reference, start review and send a quote.
+4. Return to **My requests** and reopen the request to compare terms. Changes need your approval. Updates and messages stay in the app.
 
 ### A road check in Sudurpashchim
 

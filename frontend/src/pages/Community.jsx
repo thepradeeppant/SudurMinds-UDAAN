@@ -18,6 +18,7 @@ export default function Community(){
       {item.demo&&<p className="eyebrow">{t('Fictional demo','काल्पनिक नमुना')}</p>}
       <h1 lang={copy.lang}>{copy.title}</h1>
       <Description item={item}/>
+      <Link className="secondary" to={'/requests/new?community='+id}>{t('Group request','समूह अनुरोध')}</Link>
     </div><Picture item={item}/></div>
     {item.providers.map(p=><details key={p.public_id}><summary>{local(p,language).title} ＋</summary><Description item={p}/></details>)}
     <h2>{t('Local offerings','स्थानीय सेवा')}</h2>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useAccount } from '../services/auth'
 import ConnectionStatus from './ConnectionStatus'
+import NotificationBadge from './NotificationBadge'
 
 function Mark() {
   return (
@@ -38,6 +39,7 @@ export default function Header() {
             <Link to="/plan">{text.plan}</Link>
             <Link to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
             <Link to="/communities">{t('Communities','समुदायहरू')}</Link>
+            {user&&<NotificationBadge/>}
           </nav>
         </div>
       </header>)

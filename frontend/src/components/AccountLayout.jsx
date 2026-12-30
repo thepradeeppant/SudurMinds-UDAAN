@@ -12,6 +12,10 @@ export default function AccountLayout() {
   const nav=[
     ['/account',t('Profile','प्रोफाइल')],
     ['/itineraries',t('My itineraries','मेरा यात्रा योजना')],
+    ['/requests',t('My requests','मेरा अनुरोध')],
+    ['/requests/new',t('Group request','समूह अनुरोध')],
+    ['/notifications',t('Notifications','सूचना')],
+    has('coordinator') && ['/coordinator/requests',t('Coordinator inbox','संयोजकको इनबक्स')],
     ['/security',t('Security','सुरक्षा')],
     ['/memberships',t('Memberships','सदस्यता')],
     ['/invitation',t('Accept invitation','निमन्त्रणा स्वीकार्नुहोस्')],
@@ -30,7 +34,7 @@ export default function AccountLayout() {
     <div className="frame grid gap-6 md:grid-cols-[14rem_1fr]">
       <nav aria-label={t('Account','खाता')}>
         <Link to="/explore">← {t('Browse offerings','सेवा हेर्नुहोस्')}</Link>
-        {nav.map(([path,label])=><NavLink key={path} to={path}>{label}</NavLink>)}
+        {nav.map(([path,label])=><NavLink end key={path} to={path}>{label}</NavLink>)}
         <button onClick={signOut}>{t('Sign out','लग आउट')}</button>
         {error && <p role="alert">{t('Could not sign out. Retry.','लग आउट भएन। फेरि प्रयास गर्नुहोस्।')}</p>}
       </nav>

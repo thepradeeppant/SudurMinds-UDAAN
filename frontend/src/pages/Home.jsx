@@ -25,6 +25,7 @@ export default function Home() {
             <div className="hero-links flex items-center gap-6">
               <Link className="primary" to="/plan">{t('Plan a route','मार्ग योजना')} →</Link>
               <Link className="secondary" to="/explore">{t('Explore','खोज्नुहोस्')}</Link>
+              <Link className="text-link" to="/requests/new">{t('Group request','समूह अनुरोध')}</Link>
               <Link className="primary" to={user?'/account':'/register'}>
                 {user?t('My account','मेरो खाता'):t('Create account','खाता बनाउनुहोस्')} <span aria-hidden="true">→</span>
               </Link>

@@ -79,5 +79,5 @@ export function CommunityScope({admin=false}){
 
 export default function Coordinator(){
   const {t}=useAccount()
-  return <><h1>{t('Coordination','समन्वय')}</h1><CommunityScope/></>
+  return <><h1>{t('Coordination','समन्वय')}</h1><Link className="text-link" to="/coordinator/requests">{t('Review requests','अनुरोध जाँच्नुहोस्')} →</Link><CommunityScope/></>
 }

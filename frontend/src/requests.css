@@ -1,0 +1,35 @@
+.market-nav {flex-wrap:wrap;gap:.25rem 1.1rem}
+.rq {overflow-wrap:anywhere;line-height:1.55;color:#204438}
+.rq .row {margin-block:.5rem}
+.rq .row h2,.rq .rq-box h2 {margin-top:.2rem}
+.rq small {font-size:.86rem;color:#405b50}
+.rq .rq-box,.rq-quote {padding:clamp(.85rem,2.1vw,1.45rem);margin:1rem 0;border-radius:1rem;border:1px solid #cbdace;background:#fbfcf8;min-width:0}
+.rq-quote {background:#fff; border-top:4px solid #c86332}
+.rq-line {padding:.8rem 0;border-bottom:1px solid #d7dfd5}
+.rq-line:last-child {border-bottom:0}
+.rq legend {font-weight:700;padding-inline:.3rem}
+.rq form,.rq fieldset {min-width:0;width:100%;max-width:100%}
+.rq fieldset label {padding-block:.35rem}
+.rq .rq-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.75rem}
+.rq .rq-grid>* {min-width:0}
+.rq input,.rq select {width:100%}
+.rq .rq-tabs,.rq-steps {display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.rq-tabs button,.rq-steps li {border-radius:.65rem;padding:.6rem .8rem;font-size:.92rem;background:#eff3ec;color:#234338;font-weight:600}
+.rq-tabs button[aria-pressed=true],.rq-steps [aria-current] {background:#174c3d;color:white}
+.rq .rq-note {background:#f6efe2;border-left:4px solid #c86332;color:#523f2b;padding:.9rem 1rem;margin-block:1rem;font-size:.94rem}
+.rq-total {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;background:#143f34;color:white;border-radius:.75rem;padding:1rem 1.2rem;margin:.75rem 0}
+.rq-total strong {font-size:1.35rem}
+.rq-state,.rq-badge {display:inline-block;background:#e1eee3;color:#174532;padding:.32rem .72rem;border-radius:1rem;font-size:.85rem;font-weight:700}
+.rq-state.quoted,.rq-state.revision_requested,.rq-state.expired {background:#fce7d6;color:#81330f}
+.rq-state.cancelled,.rq-state.declined {background:#edeae6;color:#504940}
+.rq-badge {margin-left:.35rem;background:#8b3e18;color:white}
+.rq button {cursor:pointer;min-height:44px}
+.rq button:disabled {cursor:wait;opacity:.65}
+.rq [role=alert] {position:sticky;bottom:.5rem;padding:.7rem;background:#fff2ef;border-radius:.5rem}
+@media(max-width:600px){
+ .rq .row>* {max-width:100%}
+ .rq .primary,.rq .secondary {white-space:normal;text-align:center;padding-inline:.8rem}
+ .rq .rq-quote {margin-inline:-.45rem}
+ .rq .rq-grid {grid-template-columns:1fr}
+ .rq-steps li {flex:1 1 40%;font-size:.82rem}
+}

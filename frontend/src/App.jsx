@@ -32,7 +32,16 @@ import ItineraryPreferences from './pages/ItineraryPreferences'
 import CompareItineraries from './pages/CompareItineraries'
 import ItineraryEditor from './pages/ItineraryEditor'
 import SavedItineraries from './pages/SavedItineraries'
+import BookingReview from './pages/BookingReview'
+import CustomRequest from './pages/CustomRequest'
+import MyRequests from './pages/MyRequests'
+import RequestDetails from './pages/RequestDetails'
+import CoordinatorInbox from './pages/CoordinatorInbox'
+import CoordinatorRequest from './pages/CoordinatorRequest'
+import QuoteEditor from './pages/QuoteEditor'
+import Notifications from './pages/Notifications'
 import './itinerary.css'
+import './requests.css'
 
 export default function App() {
   const [language,setLanguage]=useState('en')
@@ -92,6 +101,17 @@ export default function App() {
         <Route element={<ProtectedRoute/>}>
           <Route path="itineraries/:id" element={<ItineraryEditor/>}/>
           <Route element={<AccountLayout/>}>
+            <Route path="bookings/review/:id" element={<BookingReview/>}/>
+            <Route path="requests/new" element={<CustomRequest/>}/>
+            <Route path="requests" element={<MyRequests/>}/>
+            <Route path="requests/:id" element={<RequestDetails/>}/>
+            <Route path="requests/:id/amend" element={<BookingReview amend/>}/>
+            <Route path="notifications" element={<Notifications/>}/>
+            <Route element={<ProtectedRoute role="coordinator"/>}>
+              <Route path="coordinator/requests" element={<CoordinatorInbox/>}/>
+              <Route path="coordinator/requests/:id" element={<CoordinatorRequest/>}/>
+              <Route path="coordinator/requests/:id/quote" element={<QuoteEditor/>}/>
+            </Route>
             <Route path="itineraries" element={<SavedItineraries/>}/>
             <Route path="account" element={<Profile/>}/>
             <Route path="security" element={<Security/>}/>

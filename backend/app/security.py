@@ -193,7 +193,14 @@ def install_security(app):
             return
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             verify_csrf()
-            if request.path.startswith(("/api/planner/", "/api/itineraries")):
+            if request.path.startswith(
+                (
+                    "/api/planner/",
+                    "/api/itineraries",
+                    "/api/requests",
+                    "/api/coordinator/",
+                )
+            ):
                 request.max_content_length = 65536
             if request.endpoint == "api.csv_import":
                 request.max_content_length = 160000
